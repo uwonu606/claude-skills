@@ -1,7 +1,6 @@
 ---
 name: scoped-commits
 description: 커밋을 의미 단위로 나누고 scope 중심 메시지를 붙인다. 변경을 커밋할 때, 이미 쓴 커밋을 다시 나누거나 메시지를 고칠 때, 커밋 로그가 규약을 지키는지 훑을 때 쓴다.
-disable-model-invocation: false
 ---
 
 dirty 한 워킹트리를 받아 여러 개의 커밋으로 만든다. 분할을 먼저 확정하고, 확정된 뒤에야 메시지를 쓴다.

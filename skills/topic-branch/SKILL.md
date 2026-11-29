@@ -1,7 +1,6 @@
 ---
 name: topic-branch
 description: 작업 하나를 브랜치+워크트리로 열고 닫는 생명주기. 새 작업을 시작해 브랜치를 딸 때, 작업 브랜치를 main 에 합치거나 PR 을 열 때, 다 쓴 브랜치와 워크트리를 정리할 때 쓴다.
-disable-model-invocation: false
 ---
 
 작업 하나를 워크트리+브랜치로 연다. 아래는 새로 여는 경로다.
