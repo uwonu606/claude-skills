@@ -9,6 +9,8 @@ description: draw.io(.drawio) 파일로 구조도·흐름도·구성도·표지�
 
 **SVG 조각**은 `shape=image;image=data:image/svg+xml,<SVG를 base64로>` 스타일의 cell 이다. style 이 `;`로 나뉘므로 `data:image/svg+xml;base64,` 꼴은 쓰지 않고 위 꼴로 쓴다.
 
+다른 skill 이 불렀으면 [`references/called.md`](references/called.md) 를 먼저 읽는다.
+
 ## 기능 표
 
 diagrams.net viewer 로 렌더해 확인한 것이다.
