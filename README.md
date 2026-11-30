@@ -37,13 +37,13 @@ bash install.sh <이름>
 
 ## 출력 스타일
 
-출력 스타일은 그 도구가 답을 그리는 방식 때문에 생기는 것만 정한다. 어느 도구에서나 뜻이 통하는 지침은 답의 모양까지 `CLAUDE.md` 에 둔다. 출력 스타일은 시스템 프롬프트에 붙어 매 턴 적용되고, subagent 에는 안 간다.
+출력 스타일은 그 도구에서만 뜻이 있는 것을 정한다: 그 도구가 답을 그리는 방식과, 그 도구의 명령으로 맡기는 일. 어느 도구에서나 뜻이 통하는 지침은 답의 모양까지 `CLAUDE.md` 에 둔다. 출력 스타일은 시스템 프롬프트에 붙어 매 턴 적용되고, subagent 에는 안 간다.
 
 `output-styles/<파일>.md` 하나가 스타일 하나다. frontmatter 의 `name` 이 스타일 이름이고, `keep-coding-instructions: true` 를 빼면 Claude Code 의 코딩 지침이 통째로 빠진다. 켜는 것은 `~/.claude/settings.json` 에 `"outputStyle": "<name>"` 을 적는 것이고, 새 세션이나 `/clear` 뒤에 적용된다.
 
 | 스타일 | 하는 것 |
 |---|---|
-| `scan` | Claude Code 터미널이 답을 그리는 방식에 맞춘다: 눌러 여는 `경로:줄`, 굵은 글자 묶음 제목, 백틱, 이미 보인 diff. 설명·절차·보고의 모양은 `claude-md/CLAUDE.md` 가 정하므로 그 파일과 함께 쓴다 |
+| `scan` | Claude Code 에서만 뜻이 있는 것을 정한다: 눌러 여는 `경로:줄`, 굵은 글자 묶음 제목, 백틱, 이미 보인 diff, `/no-comments` 로 맡기는 주석 정리. 설명·절차·보고의 모양은 `claude-md/CLAUDE.md` 가 정하므로 그 파일과 함께 쓴다 |
 
 ## CLAUDE.md
 
