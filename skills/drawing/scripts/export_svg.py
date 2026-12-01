@@ -26,7 +26,7 @@ def make_inline_ready(svg: str) -> str:
     if not (width and height):
         return svg
     svg = re.sub(r'\sstyle="[^"]*"', "", svg, count=1)
-    view_box = f'viewBox="0 0 {width.group(1)} {height.group(1)}" width="100%" style="max-width:{width.group(1)}px;height:auto"'
+    view_box = f'viewBox="0 0 {width.group(1)} {height.group(1)}" width="{width.group(1)}" height="{height.group(1)}"'
     return svg.replace("<svg", f"<svg {view_box}", 1)
 
 

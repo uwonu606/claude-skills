@@ -6,7 +6,7 @@
 - 부른 skill 이 줄 수 있는 것은 그릴 것, 저장할 폴더, SVG 가 필요한지다.
 - 2단계의 알림은 사용자 대신 부른 skill 에 넘긴다.
 
-SVG 가 필요하면 `.drawio` 마다 아래 명령으로 뽑아 `.drawio` 옆에 두고 같이 넘긴다. `<스킬>`은 `SKILL.md` 가 있는 폴더다. 뽑은 SVG 는 HTML 에 그대로 inline 으로 넣을 수 있다.
+SVG 가 필요하면 `.drawio` 마다 아래 명령으로 뽑아 `.drawio` 옆에 두고 같이 넘긴다. `<스킬>`은 `SKILL.md` 가 있는 폴더다. 뽑은 SVG 는 그린 크기(px)로 고정돼 있고, HTML 에 그대로 inline 으로 넣을 수 있다.
 
 ```bash
 uv run --with playwright python <스킬>/scripts/export_svg.py <파일.drawio> <파일.svg>
