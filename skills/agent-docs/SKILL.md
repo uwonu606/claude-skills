@@ -22,6 +22,7 @@ agent 가 읽는 문서를 쓰거나 고친다. 목표는 어느 모델이 그 �
 
 | 요청 | 하는 일 |
 |---|---|
+| 문서를 새로 쓴다, 있는 문서에 맡는 일을 더한다, 문서를 나눌지 정한다 | [`references/boundary.md`](references/boundary.md) 를 먼저 읽고, 일이 갈 문서를 정한 뒤에 아래 단계로 온다 |
 | 문서가 skill 이다 | 2단계에서 [`references/skill.md`](references/skill.md) 를 읽는다 |
 | 적어 둔 규칙이 지켜지지 않아서 고친다 | [`references/unfollowed.md`](references/unfollowed.md) 를 먼저 읽고, 원인을 가려낸 뒤에 아래 단계로 온다 |
 

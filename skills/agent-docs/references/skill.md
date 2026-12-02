@@ -1,6 +1,6 @@
 # skill 일 때
 
-문서가 skill 이면 `SKILL.md` 2단계에서 읽는다. skill 일 때만 달라지는 세 가지를 정한다: 누가 부르는가, description, 언제 쪼개는가. 나머지는 `SKILL.md` 의 단계를 그대로 따른다.
+문서가 skill 이면 `SKILL.md` 2단계에서 읽는다. skill 일 때만 달라지는 두 가지를 정한다: 누가 부르는가, description. 나머지는 `SKILL.md` 의 단계를 그대로 따른다.
 
 ## 누가 부르는가
 
@@ -25,14 +25,5 @@ agent 가 부르는 skill 의 description 은 skill 본문을 가리키는 point
 **다른 skill 과 조건이 겹치는지 본다.** skill 들은 description 으로 서로 발동을 다툰다. 이 session 의 skill 목록에 같은 요청에 걸리는 description 이 있으면, 둘을 합치거나 어느 쪽이 무엇을 맡는지를 한 구절로 적는다.
 
 **목록에 실제로 들어갔는지 본다.** Claude Code 는 skill 목록이 예산을 넘으면 덜 불린 skill 의 description 부터 빼고 이름만 넣는다. 새 session 의 skill 목록에 이 skill 이 이름만 있으면 빠진 것이다. 예산의 크기와 올리는 설정은 Claude Code 문서 skills 페이지의 "Skill descriptions are cut short" 절에 있다.
-
-## 언제 쪼개는가
-
-skill 을 둘로 쪼개면 항상 load 되는 description 이 하나 는다. 쪼개는 경우는 둘이다.
-
-- 그 부분만 따로 부르는 낱말을 사용자가 prompt 에서 실제로 쓴다.
-- 다른 skill 이 그 부분을 불러야 한다.
-
-뒤 단계 때문에 앞 단계를 서두를 때의 쪼개기는 `SKILL.md` 3단계에 있다.
 
 **완료 기준**: 사람만 부르는 skill 이면 description 이 한 줄 요약이다. agent 가 부르는 skill 이면, 조건이 겹치는 skill 을 찾아본 결과와 description 이 목록에 들어갔는지 새 session 에서 확인할 일을 사용자에게 알렸다.
