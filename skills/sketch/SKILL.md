@@ -57,7 +57,7 @@ description: 사용자가 아직 정하지 않은 것을 시안으로 빠르게 
 - git 저장소면 별도 branch 를 worktree 로 연다. branch 만 바꾸면 commit 하지 않은 시안의 파일이 작업 폴더에 그대로 남아 남길 것과 섞인다.
 - worktree 를 두는 곳과 branch 의 이름은 저장소의 규약이나 그 일을 맡은 skill 을 따른다. 없으면 저장소 폴더 옆에 `<저장소 폴더 이름>-sketch-<이름>` 으로 두고 branch 는 `sketch-<이름>` 으로 한다.
 - pull request 는 열지 않고 main 에 합치지 않는다.
-- git 저장소가 아니면 작업 폴더 아래 `sketch-<이름>/` 폴더에 만든다.
+- git 저장소가 아니면 작업 폴더 옆의 `<작업 폴더 이름>-sketch-<이름>/` 폴더에 만든다.
 
 **넘기는 것**: 시안을 만들 폴더의 경로와 branch 이름.
 
