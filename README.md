@@ -81,7 +81,7 @@ output style 은 그 도구에서만 뜻이 있는 것을 정한다. 그 도구�
 
 | style | 하는 일 |
 |---|---|
-| `scan` | Claude Code 에서만 뜻이 있는 것을 정한다: 눌러서 여는 `경로:줄`, 굵은 글자 묶음 제목, 백틱, 이미 보인 diff, `/no-comments` 로 맡기는 주석 정리. 설명·절차·보고의 모양은 `claude-md/CLAUDE.md` 가 정하므로 그 파일과 함께 쓴다 |
+| `scan` | Claude Code 에서만 뜻이 있는 것을 정한다: 눌러서 여는 절대 경로, 굵은 글자 묶음 제목, 백틱, 이미 보인 diff, `/no-comments` 로 맡기는 주석 정리. 설명·절차·보고의 모양은 `claude-md/CLAUDE.md` 가 정하므로 그 파일과 함께 쓴다 |
 
 ## CLAUDE.md
 
