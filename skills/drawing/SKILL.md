@@ -1,6 +1,6 @@
 ---
 name: drawing
-description: draw.io(.drawio) 파일로 구조도·흐름도·구성도·표지·일러스트를 그린다. 사람이 diagrams.net 에서 고칠 그림 파일이 필요할 때 쓴다. 대화 중 이해를 돕는 그림은 map, 데이터 차트는 dataviz 가 맡는다.
+description: draw.io(.drawio) 파일로 구조도·흐름도·구성도·표지·일러스트를 그린다. 사람이 diagrams.net 에서 고칠 그림 파일이 필요할 때 쓴다.
 ---
 
 # 그림 그리기
