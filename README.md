@@ -15,7 +15,7 @@
 | `agent-docs` | agent | skill, CLAUDE.md 처럼 agent 가 읽는 문서를 쓰고 고친다 |
 | `build` | 사람 | 남길 것 하나를 사용자가 말한 대로 만들고, 다시 읽어 정리한 뒤 확인을 돌린다 |
 | `chart` | 사람 | 큰 일 하나의 지도(목표, 범위, 지금 위치, 정할 것)를 문서 하나로 지키고, 다음 걸음을 맡을 skill 에 넘긴다 |
-| `co-write` | agent | 사람이 읽을 글을 사용자의 말과 자료로 같이 쓰고 고친다 |
+| `co-write` | agent | 사용자가 내놓을, 사람이 읽을 글을 사용자의 말과 자료로 같이 쓰고 고친다 |
 | `constrain` | 사람 | 지켜 온 제약에서 defining constraint 하나를 정하고, 방향을 one-pager 로 남긴다 |
 | `dig` | 사람 | 주제 하나를 직접 겪은 사람들의 말을 찾아, 물음마다 답으로 정리한다 |
 | `drawing` | agent | draw.io 파일로 그림을 그린다 |
