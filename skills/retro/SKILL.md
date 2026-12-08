@@ -1,6 +1,6 @@
 ---
 name: retro
-description: 작업 하나의 궤적과 agent 가 틀린 것의 기록을 사용자의 물음에 비춰 읽고, 판단을 놓친 곳과 agent 가 되풀이한 실수와 다음에 갈 방향을 회고 파일로 낸다. 궤적이 없거나 낡았으면 retrace 로 먼저 되짚는다.
+description: 작업 하나의 궤적과 agent 가 틀린 것의 기록을 사용자의 물음에 비춰 읽고, 판단을 놓친 곳과 agent 가 되풀이한 실수와 다음에 갈 방향을 회고 파일로 낸다. 궤적이 없거나 낡았으면 먼저 되짚는다.
 disable-model-invocation: true
 ---
 

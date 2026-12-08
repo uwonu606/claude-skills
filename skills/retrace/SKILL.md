@@ -1,6 +1,6 @@
 ---
 name: retrace
-description: 여러 session 에 걸친 작업 하나를 session log 에서 되짚어, 방향이 바뀐 지점을 시간순으로 이은 궤적을 그림과 표로 파일에 남긴다. 그 궤적을 물음에 비춰 읽고 다음 방향을 내는 일은 retro 가 맡는다.
+description: 여러 session 에 걸친 작업 하나를 session log 에서 되짚어, 방향이 바뀐 지점을 시간순으로 이은 궤적을 그림과 표로 파일에 남긴다.
 disable-model-invocation: true
 ---
 
