@@ -18,12 +18,14 @@
 
 ## description
 
+어느 쪽이든 description 은 이 skill 이 하는 일과 쓰이는 때만 말한다. 다른 skill 의 이름을 적어야 경계가 서면 이 skill 이 맡는 것을 적은 말이 넓은 것이므로, 그 말을 고친다.
+
 사람만 부르는 skill 의 description 은 pointer 가 아니라 사람이 읽을 한 줄 요약이다. 읽을 조건은 적지 않고, `SKILL.md` 2단계의 완료 기준도 적용하지 않는다.
 
 agent 가 부르는 skill 의 description 은 skill 본문을 가리키는 pointer 다. `SKILL.md` 2단계의 규칙을 그대로 적용하고, 두 가지를 더 본다.
 
-**다른 skill 과 조건이 겹치는지 본다.** skill 들은 description 으로 서로 발동을 다툰다. 이 session 의 skill 목록에 같은 요청에 걸리는 description 이 있으면, 둘을 합치거나 어느 쪽이 무엇을 맡는지를 한 구절로 적는다.
+**다른 skill 과 조건이 겹치는지 본다.** skill 들은 description 으로 서로 발동을 다툰다. 이 session 의 skill 목록에 같은 요청에 걸리는 description 이 있으면, 둘을 합치거나 이 skill 이 맡는 것을 적은 말을 그 요청이 걸리지 않게 고친다.
 
 **목록에 실제로 들어갔는지 본다.** Claude Code 는 skill 목록이 예산을 넘으면 덜 불린 skill 의 description 부터 빼고 이름만 넣는다. 새 session 의 skill 목록에 이 skill 이 이름만 있으면 빠진 것이다. 예산의 크기와 올리는 설정은 Claude Code 문서 skills 페이지의 "Skill descriptions are cut short" 절에 있다.
 
-**완료 기준**: 사람만 부르는 skill 이면 description 이 한 줄 요약이다. agent 가 부르는 skill 이면, 조건이 겹치는 skill 을 찾아본 결과와 description 이 목록에 들어갔는지 새 session 에서 확인할 일을 사용자에게 알렸다.
+**완료 기준**: description 에 다른 skill 의 이름이 없다. 사람만 부르는 skill 이면 description 이 한 줄 요약이다. agent 가 부르는 skill 이면, 조건이 겹치는 skill 을 찾아본 결과와 description 이 목록에 들어갔는지 새 session 에서 확인할 일을 사용자에게 알렸다.
