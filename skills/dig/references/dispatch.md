@@ -75,7 +75,7 @@
 4단계에서 카드로 올린 사람마다 하나를 띄운다.
 
 **넘기는 것**:
-- 그 사람의 이름·자리, 그 사람에게서 나온 조각과 출처 URL 전부
+- 그 사람의 이름·자리와 출처 URL 전부, `fragments/` 의 절대 경로. 그 사람의 조각은 거기서 출처 URL 로 찾는다
 - `map.md`, `references/card.md`, `references/access.md`, 이 파일, `verify_quotes.py` 의 절대 경로
 - `raw/<id>/` 와 `work/` 의 절대 경로
 - `people/<id>.md` 의 절대 경로. 카드를 쓸 곳이다
