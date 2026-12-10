@@ -65,7 +65,7 @@ disable-model-invocation: true
 | `answers.md` | 물음마다 영토의 답. 사용자가 읽는 결과물이다 |
 | `map.md` | 지도와 조각. 답의 근거를 찾아보는 장부다 |
 | `sources.md` | 출처 목록 |
-| `fragments/<묶음>.md` | agent 가 돌려준 조각 |
+| `fragments/<묶음>.md` | 캐기 agent 가 쓴 조각 |
 | `people/<id>.md` | 깊이 본 사람의 카드 |
 | `raw/` | 인용할 원문. 받은 그대로 둔다 |
 | `work/` | 임시물 |
@@ -76,7 +76,7 @@ disable-model-invocation: true
 |---|---|---|
 | [`references/map.md`](references/map.md) | 지도를 그리는 법, 판정, `map.md` 모양 | 1·3·4단계 |
 | [`references/territory.md`](references/territory.md) | 영토를 찾는 법, `sources.md` 모양 | 2단계 |
-| [`references/dispatch.md`](references/dispatch.md) | agent 에 넘기는 것과 돌려받는 것 | 3·4단계 |
+| [`references/dispatch.md`](references/dispatch.md) | agent 에 넘기는 것, agent 가 쓰는 파일, 돌려받는 것 | 3·4단계 |
 | [`references/card.md`](references/card.md) | 깊이 볼 사람의 카드 | 4단계 |
 | [`references/answers.md`](references/answers.md) | 물음마다 답을 적는 `answers.md` 모양 | 4단계 |
 | [`references/access.md`](references/access.md) | URL 을 여는 사다리 | 어느 단계에서든 URL 을 열 때 |
@@ -134,7 +134,7 @@ cd <home> && uv run --quiet <스킬>/scripts/browser.py list
 
 **의도**: 출처마다 끝까지 읽은 결과가 `fragments/` 에 있다. 결과는 지도 줄과 비교해 판정한 조각이고, 조각의 인용은 `raw/` 의 원문과 글자가 같다. 영토가 연 새 줄은 지도에 들어가 한 번 더 겨냥됐다.
 
-**맡긴다.** 출처를 사이트가 겹치지 않게 묶는다. 같은 사이트를 여러 agent 가 한꺼번에 부르면 그 사이트가 429로 막기 때문이다. 묶음마다 캐기 agent 하나를, `references/dispatch.md` 의 #캐기 agent 에 넘기는 것 을 채워 띄운다. agent 가 돌려준 글은 고치지 않고 그대로 `fragments/<묶음>.md` 에 둔다. agent 를 띄우지 못하거나 agent 가 한도로 죽으면 메인이 같은 절차를 하나씩 차례로 한다.
+**맡긴다.** 출처를 사이트가 겹치지 않게 묶는다. 같은 사이트를 여러 agent 가 한꺼번에 부르면 그 사이트가 429로 막기 때문이다. 묶음마다 캐기 agent 하나를, `references/dispatch.md` 의 #캐기 agent 에 넘기는 것 을 채워 띄운다. agent 를 띄우지 못하거나 agent 가 한도로 죽으면 메인이 같은 절차를 하나씩 차례로 한다.
 
 **대조한다.** 묶음마다 아래 명령으로 대조한다.
 
