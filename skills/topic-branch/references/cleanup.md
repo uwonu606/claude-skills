@@ -29,4 +29,6 @@ done
 
 `ExitWorktree` 는 이전 session 이 연 worktree 에는 적용되지 않고 조용히 no-op 이다. 그래서 정리는 대개 위의 `git worktree remove` 경로로 간다.
 
+**응답**: 판정으로 뽑아 사용자에게 보인 목록, 건너뛴 항목마다 그 이유. 목록이 비면 지울 것이 없다는 보고.
+
 **완료 기준**: 판정 명령이 빈 목록을 돌려주거나, 남은 항목마다 건너뛴 이유가 보고됐다. 원격까지 지웠으면 `git ls-remote --heads origin <이름>` 이 비어 있다.
