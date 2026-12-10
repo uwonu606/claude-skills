@@ -28,13 +28,13 @@ dirty 한 working tree 를 받아 commit 여러 개로 만든다. 어떻게 나�
 
 ## 1. 무엇이 바뀌었는지 본다
 
-**의도**: commit 되지 않은 변경 전부를 끝까지 읽었고, 읽은 것이 파일마다 한 줄로 남았다. 4단계가 비교할 시작 tree 의 hash 가 있다.
+**의도**: commit 되지 않은 변경 전부를 끝까지 읽었고, 읽은 것이 파일마다 한 줄로 남았다. 시작 tree 의 hash 가 있다.
 
 `git status` 와 `git diff HEAD` 로 working tree 전체를 읽는다. commit 되지 않은 변경 전부가 대상이다.
 
-읽은 것을 파일마다 한 줄로 적어 나간다. 이 줄이 2단계에서 commit 에 배정하는 단위이고, 끝까지 읽었다는 유일한 증거다.
+읽은 것을 파일마다 한 줄로 적어 나간다. 이 줄이 끝까지 읽었다는 유일한 증거다.
 
-시작 tree 의 hash 를 찍어 둔다. 4단계가 이 값과 비교한다. 아래 명령은 index 만 건드리고 파일은 그대로 둔다.
+시작 tree 의 hash 를 찍어 둔다. 아래 명령은 index 만 건드리고 파일은 그대로 둔다.
 
 ```bash
 git add -A && git write-tree && git reset -q
