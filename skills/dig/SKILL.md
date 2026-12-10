@@ -12,13 +12,13 @@ disable-model-invocation: true
 
 메인은 지도를 그리고, 출처를 찾고, 답을 쓴다. 출처를 끝까지 읽는 일과 사람 한 명을 깊이 읽는 일은 subagent 에 맡긴다.
 
-| 단계 | 하는 일 | 남는 것 |
+| 단계 | 하는 일 | 메모·산출물·응답 |
 |---|---|---|
-| 0. 준비 | 결과를 둘 폴더를 만들고, 로그인해 둔 host 를 적는다 | `<home>/<slug>/` 의 폴더, `work/hosts.md` |
-| 1. 지도 | 물음을 적고, 이미 믿는 것을 지도 줄로 적어 사용자에게 한 번 보인다 | `map.md` 의 물음과 지도 줄 |
-| 2. 영토 찾기 | 겨냥하는 줄마다 그 줄을 깰 만한 1인칭 출처를 찾는다 | `sources.md` |
-| 3. 캐기 | 캐기 agent 가 출처를 끝까지 읽고, 조각을 지도 줄과 비교해 판정한다 | `fragments/`, `raw/`, 지도에 더한 새 줄 |
-| 4. 전하기 | 조각을 지도 줄 아래에 모으고, 카드를 만들고, 물음마다 답을 써서 보고한다 | `map.md` 의 판정, `people/`, `answers.md`, 마지막 보고 |
+| 0. 준비 | 결과를 둘 폴더를 만들고, 로그인해 둔 host 를 적는다 | 메모: `<메모 폴더>/hosts.md`. 산출물: `<home>/<slug>/` 의 폴더 |
+| 1. 지도 | 물음을 적고, 이미 믿는 것을 지도 줄로 적어 사용자에게 한 번 보인다 | 산출물: `map.md` 의 물음과 지도 줄 |
+| 2. 영토 찾기 | 겨냥하는 줄마다 그 줄을 깰 만한 1인칭 출처를 찾는다 | 산출물: `sources.md` |
+| 3. 캐기 | 캐기 agent 가 출처를 끝까지 읽고, 조각을 지도 줄과 비교해 판정한다 | 산출물: `fragments/`, `raw/`, 지도에 더한 새 줄 |
+| 4. 전하기 | 조각을 지도 줄 아래에 모으고, 카드를 만들고, 물음마다 답을 써서 보고한다 | 산출물: `map.md` 의 판정, `people/`, `answers.md`. 응답: 마지막 보고 |
 
 입력은 사용자의 요청이다. 요청에는 주제 한 줄과, 함께 적은 물음·짐작·지난 조사·글 URL·사람이 든다. 물음과 짐작과 지난 조사는 1단계에, 글 URL 과 사람은 2단계에 그대로 넣는다.
 
@@ -58,17 +58,17 @@ disable-model-invocation: true
 
 ## 파일
 
-`<스킬>` 은 이 `SKILL.md` 가 있는 폴더의 절대 경로다. `<home>` 은 `${DIG_HOME:-$HOME/dig-notes}` 를 펼친 절대 경로이고, 명령에는 이 값을 채워 쓴다. 주제 하나가 `<home>/<slug>/` 이고, 그 안에 아래 파일이 있다. 로그인 파일은 `<home>/auth/` 에 둔다.
+`<스킬>` 은 이 `SKILL.md` 가 있는 폴더의 절대 경로다. `<home>` 은 `${DIG_HOME:-$HOME/dig-notes}` 를 펼친 절대 경로이고, 명령에는 이 값을 채워 쓴다. 주제 하나가 `<home>/<slug>/` 이고, 그 안에 아래 산출물이 있다. 로그인 파일은 `<home>/auth/` 에 둔다. `<메모 폴더>` 는 `${SKILL_MEMO_HOME:-$HOME/.claude/memo}/dig/<slug>/` 를 펼친 절대 경로이고, 파일로 두는 메모는 모두 여기에 둔다.
 
-| 경로 | 담는 것 |
-|---|---|
-| `answers.md` | 물음마다 영토의 답. 사용자가 읽는 결과물이다 |
-| `map.md` | 지도와 조각. 답의 근거를 찾아보는 장부다 |
-| `sources.md` | 출처 목록 |
-| `fragments/<묶음>.md` | 캐기 agent 가 쓴 조각 |
-| `people/<id>.md` | 깊이 본 사람의 카드 |
-| `raw/` | 인용할 원문. 받은 그대로 둔다 |
-| `work/` | 임시물 |
+| 경로 | 담는 것 | 모양을 정한 곳 |
+|---|---|---|
+| `answers.md` | 물음마다 영토의 답. 사용자가 읽는 결과물이다 | `references/answers.md` |
+| `map.md` | 지도와 조각. 답의 근거를 찾아보는 장부다 | `references/map.md` |
+| `sources.md` | 출처 목록 | `references/territory.md` |
+| `fragments/<묶음>.md` | 캐기 agent 가 쓴 조각 | `references/dispatch.md` |
+| `people/<id>.md` | 깊이 본 사람의 카드 | `references/card.md` |
+| `raw/` | 인용할 원문. 받은 그대로 둔다 | 받은 그대로 |
+| `<메모 폴더>` | 메모 | ~ |
 
 단계가 읽는 reference 는 여섯이다.
 
@@ -76,23 +76,25 @@ disable-model-invocation: true
 |---|---|---|
 | [`references/map.md`](references/map.md) | 지도를 그리는 법, 판정, `map.md` 모양 | 1·3·4단계 |
 | [`references/territory.md`](references/territory.md) | 영토를 찾는 법, `sources.md` 모양 | 2단계 |
-| [`references/dispatch.md`](references/dispatch.md) | agent 에 넘기는 것, agent 가 쓰는 파일, 돌려받는 것 | 3·4단계 |
+| [`references/dispatch.md`](references/dispatch.md) | agent 에 주는 요청, agent 가 쓰는 파일, agent 의 응답 | 3·4단계 |
 | [`references/card.md`](references/card.md) | 깊이 볼 사람의 카드 | 4단계 |
 | [`references/answers.md`](references/answers.md) | 물음마다 답을 적는 `answers.md` 모양 | 4단계 |
 | [`references/access.md`](references/access.md) | URL 을 여는 사다리 | 어느 단계에서든 URL 을 열 때 |
 
 ## 0. 준비
 
-**의도**: 이 조사의 결과를 둘 폴더가 있고, 로그인해 둔 host 가 agent 에 넘길 목록으로 적혀 있다.
+**의도**: 이 조사의 결과를 둘 폴더가 있고, 로그인해 둔 host 가 agent 에 주는 요청에 넣을 목록으로 적혀 있다.
 
-`<home>` 에 같은 주제를 다룬 slug 가 있으면 이어 쓸지 사용자에게 한 번 묻는다. 새 주제면 slug 를 영문 kebab 으로 짓는다. 그다음 폴더를 만들고, 로그인해 둔 host 를 `work/hosts.md` 에 적는다.
+`<home>` 에 같은 주제를 다룬 slug 가 있으면 이어 쓸지 사용자에게 한 번 묻는다. 새 주제면 slug 를 영문 kebab 으로 짓는다. 그 slug 의 `<메모 폴더>` 가 남아 있으면 끊긴 작업으로 보고 거기 남은 메모에서 이어 한다. 요청이 새로 시작하라고 했으면 `<메모 폴더>` 를 지우고 시작한다. 그다음 폴더를 만들고, 로그인해 둔 host 를 `<메모 폴더>/hosts.md` 에 적는다.
 
 ```bash
-mkdir -p <home>/<slug>/fragments <home>/<slug>/people <home>/<slug>/raw <home>/<slug>/work <home>/auth
+mkdir -p <home>/<slug>/fragments <home>/<slug>/people <home>/<slug>/raw <메모 폴더> <home>/auth
 cd <home> && uv run --quiet <스킬>/scripts/browser.py list
 ```
 
-**넘기는 것**: slug, `<home>/<slug>/` 아래의 폴더, `work/hosts.md`.
+**메모**: slug, `<메모 폴더>/hosts.md`.
+
+**산출물**: `<home>/<slug>/` 아래의 폴더.
 
 **완료 기준**: slug 가 정해졌고 폴더가 있고, 로그인해 둔 host 목록(비어도 된다)이 있다.
 
@@ -108,7 +110,11 @@ cd <home> && uv run --quiet <스킬>/scripts/browser.py list
 - 빼라는 줄은 깨지면 칸을 `~`로 바꾼다.
 - 그래서 새로 겨냥하게 된 줄은, 2단계를 마치기 전이면 지금 하는 2단계에 넣는다. 마친 뒤면 3단계의 새 줄과 함께 그 줄로 2·3단계를 한 번 더 한다.
 
-**넘기는 것**: `map.md` 의 물음, 첫 표의 줄·지도·깨지면 칸, "줄의 출처" 표.
+**메모**: `<메모 폴더>/map-log.md` 의 면마다 걸치는 줄.
+
+**산출물**: `map.md` 의 물음, 첫 표의 줄·지도·깨지면 칸, "줄의 출처" 표.
+
+**응답**: 사용자에게 보인 물음과 첫 표.
 
 **완료 기준**:
 - `map.md` 에 물음이 하나 이상 있고, 정하려는 물음마다 `(정함)`이 붙어 있다.
@@ -122,7 +128,7 @@ cd <home> && uv run --quiet <스킬>/scripts/browser.py list
 
 `references/territory.md` 대로 겨냥하는 줄과 관련된 글과 사람을 찾아 `sources.md` 에 출처 목록을 쓴다. 이 단계는 메인이 직접 한다. 어느 줄이 비었는지 보면서 찾아야 하기 때문이다.
 
-**넘기는 것**: `sources.md` 의 header(하는 일, 자리, 언어 probe), 출처 표, 못 찾음.
+**산출물**: `sources.md` 의 header(하는 일, 자리, 언어 probe), 출처 표, 못 찾음.
 
 **완료 기준**:
 - `sources.md` header 에 하는 일과 다섯 자리와 언어 probe 기록이 있다.
@@ -134,7 +140,7 @@ cd <home> && uv run --quiet <스킬>/scripts/browser.py list
 
 **의도**: 출처마다 끝까지 읽은 결과가 `fragments/` 에 있다. 결과는 지도 줄과 비교해 판정한 조각이고, 조각의 인용은 `raw/` 의 원문과 글자가 같다. 영토가 연 새 줄은 지도에 들어가 한 번 더 겨냥됐다.
 
-**맡긴다.** 출처를 사이트가 겹치지 않게 묶는다. 같은 사이트를 여러 agent 가 한꺼번에 부르면 그 사이트가 429로 막기 때문이다. 묶음마다 캐기 agent 하나를, `references/dispatch.md` 의 #캐기 agent 에 넘기는 것 을 채워 띄운다. agent 를 띄우지 못하거나 agent 가 한도로 죽으면 메인이 같은 절차를 하나씩 차례로 한다.
+**맡긴다.** 출처를 사이트가 겹치지 않게 묶는다. 같은 사이트를 여러 agent 가 한꺼번에 부르면 그 사이트가 429로 막기 때문이다. 묶음마다 캐기 agent 하나를, `references/dispatch.md` 의 #캐기 agent 에 주는 요청 을 채워 띄운다. agent 를 띄우지 못하거나 agent 가 한도로 죽으면 메인이 같은 절차를 하나씩 차례로 한다.
 
 **대조한다.** 묶음마다 아래 명령으로 대조한다.
 
@@ -145,14 +151,14 @@ python3 -I <스킬>/scripts/verify_quotes.py <home>/<slug>/fragments/<묶음>.md
 - `miss:` 줄은 `raw/` 의 원문에서 그 구절을 찾아 원문대로 고친다. 원문에 없으면 그 조각을 지운다.
 - `unchecked:` 줄은 원문을 열어 눈으로 대조한다.
 
-**새 줄로 한 번 더 돈다.** 반환에 **새 줄**이 있으면 `map.md` 에 지도 줄로 더하고 깨지면 칸을 채운다. 겨냥하는 새 줄이 있으면 그 줄로 2·3단계를 한 번 더 한다. 한 번 더 할 때는 아래와 같이 한다.
+**새 줄로 한 번 더 돈다.** 캐기 agent 의 응답에 **새 줄**이 있으면 `map.md` 에 지도 줄로 더하고 깨지면 칸을 채운다. 겨냥하는 새 줄이 있으면 그 줄로 2·3단계를 한 번 더 한다. 한 번 더 할 때는 아래와 같이 한다.
 
 - 출처는 `sources.md` 에 이어 적는다.
 - 2단계 완료 기준은 그 줄에만 적용한다. 줄마다 겨냥한 출처나 "못 찾음"이 있고, 쏠림을 봤으면 된다.
 - 언어 probe 와 다섯 자리는 처음 돌 때의 것을 쓴다.
 - 한 번 더 돌다가 또 나온 새 줄은 지도에 더하기만 하고, 그 줄로 다시 돌지 않는다.
 
-**넘기는 것**: `fragments/<묶음>.md`, `raw/<묶음>/` 의 원문, `map.md` 에 더한 새 줄, `sources.md` 에 이어 적은 출처(새 줄로 한 번 더 돌 때의 것).
+**산출물**: `fragments/<묶음>.md`, `raw/<묶음>/` 의 원문, `map.md` 에 더한 새 줄, `sources.md` 에 이어 적은 출처(새 줄로 한 번 더 돌 때의 것).
 
 **완료 기준**:
 - 묶음마다 `fragments/<묶음>.md` 가 있고, `sources.md` 의 출처마다 그 파일의 "읽은 것"에 줄이 있다. 못 연 것도 줄이다.
@@ -170,7 +176,7 @@ python3 -I <스킬>/scripts/verify_quotes.py <home>/<slug>/fragments/<묶음>.md
 
 **답을 쓴다.** `answers.md` 를 [`references/answers.md`](references/answers.md) 대로 쓴다. 카드를 기다리지 않고 쓰고, 카드가 오면 그 사람이 나오는 항목을 카드에 맞춰 고친다. 사용자가 받을 것은 답이고 카드는 그 근거이기 때문이다.
 
-**마지막 보고를 한다.** 아래 순서로 보이고 끝낸다.
+**마지막 보고를 한다.** 아래 순서로 보이고, `<메모 폴더>` 를 지우고 끝낸다.
 
 1. 정하려는 물음이 있으면 고른 쪽으로 시작한다. 고른 것마다 `answers.md` 에서 그쪽에 선 사람과 반대쪽에 선 사람이 몇 명인지 붙인다. 고른 쪽 가운데 겪은 사람이 한 말이 아니라 그 말에서 스스로 이끌어 낸 대목은 이끌어 낸 것이라고 적는다. 사용자가 어디까지가 겪은 사람의 말인지 구분할 수 있어야 한다.
 2. 사용자가 믿던 것에서 온 지도 줄(어디서 칸이 `사용자`나 `지난 조사`)이 그대로인지 깨졌는지를 말한다.
@@ -178,9 +184,11 @@ python3 -I <스킬>/scripts/verify_quotes.py <home>/<slug>/fragments/<묶음>.md
 4. 만든 카드의 사람과 경로를 보인다.
 5. `fragments/` 와 카드의 "읽은 것"에서 모은 못 연 것(링크와 막힌 이유)을 보인다.
 
-**보고 뒤에 이어 받는다.** 사용자가 본문을 붙여 넣거나 로그인하면 `references/access.md` 의 #사다리 4칸 되찾기로 받는다. 카드를 더 보자고 하면 남은 후보에서 만든다. 그렇게 받은 조각이 지도에 들어가면 `answers.md` 에서 그 줄을 다시 쓴다.
+**보고 뒤에 이어 받는다.** 사용자가 본문을 붙여 넣거나 로그인하면 `references/access.md` 의 #사다리 4칸 되찾기로 받는다. 카드를 더 보자고 하면 남은 후보에서 만든다. 그렇게 받은 조각이 지도에 들어가면 `answers.md` 에서 그 줄을 다시 쓴다. 이 일에 `<메모 폴더>` 가 필요하면 0단계의 명령으로 다시 만들고, 받은 것을 다 넣은 뒤 지운다.
 
-**넘기는 것**: `map.md` 의 줄 아래 절과 첫 표의 판정·가장 날카로운 조각 칸, `people/<id>.md`, `answers.md`, 사용자에게 보인 마지막 보고.
+**산출물**: `map.md` 의 줄 아래 절과 첫 표의 판정·가장 날카로운 조각 칸, `people/<id>.md`, `answers.md`.
+
+**응답**: 사용자에게 보인 마지막 보고.
 
 **완료 기준**:
 - 조각마다 `map.md` 의 한 줄 아래에 있다.
@@ -191,3 +199,4 @@ python3 -I <스킬>/scripts/verify_quotes.py <home>/<slug>/fragments/<묶음>.md
 - `answers.md` 가 `references/answers.md` 의 완료 기준을 채운다.
 - `(정함)`이 붙은 물음이 있으면 보고의 첫 문장이 고른 쪽이고, 고른 것마다 양쪽 사람 수가 붙어 있다.
 - 물음마다 겪은 사람들의 말, 카드, 못 연 것을 사용자에게 보였다.
+- `<메모 폴더>` 가 없다.

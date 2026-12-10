@@ -32,4 +32,8 @@ PR 이 열려 있는 동안 main 이 움직여도 그대로 둔다. 충돌이 �
 
 merge 가 끝난 branch 와 worktree 를 지우는 절차는 [`cleanup.md`](cleanup.md) 에 있다.
 
+**산출물**: local 로 합쳤으면 제목에 branch 이름을 담은 main 의 merge commit. PR 로 열었으면 열린 PR.
+
+**응답**: PR 경로에서 squash 만 켜져 있으면 그것을 알리는 말, `gh` 가 없으면 merge 방식을 직접 보라고 알리는 말.
+
 **완료 기준**: local 로 합쳤으면 `git log -1 --format=%s main` 이 그 branch 이름을 담은 merge commit 제목이다. PR 로 열었으면 PR 이 열려 있고 충돌 없음 상태다.
