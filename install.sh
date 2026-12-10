@@ -95,7 +95,7 @@ fi
 ALL=false
 if [ ${#NAMES[@]} -eq 0 ]; then
   ALL=true
-  mapfile -t NAMES < <(all_skills)
+  while IFS= read -r name; do NAMES+=("$name"); done < <(all_skills)
 fi
 
 if [ ${#NAMES[@]} -eq 0 ]; then
