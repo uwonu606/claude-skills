@@ -9,6 +9,7 @@ import sys
 from playwright.async_api import async_playwright
 
 VIEWER = "https://viewer.diagrams.net/js/viewer-static.min.js"
+WIDEST_DRAWING = 8000
 
 
 def viewer_page(drawio_xml: str) -> str:
@@ -28,6 +29,11 @@ def make_inline_ready(svg: str) -> str:
     svg = re.sub(r'\sstyle="[^"]*"', "", svg, count=1)
     view_box = f'viewBox="0 0 {width.group(1)} {height.group(1)}" width="{width.group(1)}" height="{height.group(1)}"'
     return svg.replace("<svg", f"<svg {view_box}", 1)
+
+
+def rendered_scale(svg: str) -> float:
+    scale = re.search(r"scale\(([\d.]+)\)", svg)
+    return float(scale.group(1)) if scale else 1.0
 
 
 def installed_chromium_builds() -> list[pathlib.Path]:
@@ -51,7 +57,7 @@ async def launch_chromium(p):
 async def export(source: pathlib.Path, target: pathlib.Path) -> None:
     async with async_playwright() as p:
         browser = await launch_chromium(p)
-        page = await browser.new_page(viewport={"width": 1600, "height": 1200})
+        page = await browser.new_page(viewport={"width": WIDEST_DRAWING, "height": 1200})
         await page.set_content(viewer_page(source.read_text()))
         await page.wait_for_selector(".mxgraph svg", timeout=30000)
         await page.wait_for_timeout(1500)
@@ -60,6 +66,10 @@ async def export(source: pathlib.Path, target: pathlib.Path) -> None:
             "s => { s.setAttribute('xmlns','http://www.w3.org/2000/svg'); return new XMLSerializer().serializeToString(s) }",
         )
         await browser.close()
+    if rendered_scale(svg) < 1:
+        raise SystemExit(
+            f"{source}: 그림이 {WIDEST_DRAWING}px 보다 넓어서 {rendered_scale(svg):.2f}배로 줄어든다. 그림을 좁혀 다시 그린다"
+        )
     target.write_text(make_inline_ready(svg))
 
 
