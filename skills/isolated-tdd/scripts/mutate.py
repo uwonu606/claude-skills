@@ -3,6 +3,7 @@
 impl.py 에 버그를 하나씩 넣어 테스트를 돌린다. 테스트가 잡지 못한(살아남은) 버그를 줄 번호와 바뀐 코드로 적는다.
 """
 import ast
+import importlib.util
 import os
 import shutil
 import subprocess
@@ -84,6 +85,9 @@ def run_tests(workdir, tests):
 
 
 def main():
+    if importlib.util.find_spec("pytest") is None:
+        print(f"이 python({sys.executable})에 pytest 가 없다. acceptance test 를 돌리는 python 으로 다시 돌린다.")
+        sys.exit(3)
     impl, tests = os.path.abspath(sys.argv[1]), [os.path.abspath(t) for t in sys.argv[2:]]
     src = open(impl, encoding="utf-8").read()
     n = len(list(sites(ast.parse(src))))
