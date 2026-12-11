@@ -28,9 +28,8 @@
 | `retro` | 사람 | 궤적과 agent 가 틀린 것의 기록을 읽고, 놓친 판단과 되풀이된 실수와 다음 방향을 회고한다 |
 | `rootcause` | 사람 | 만든 것이 틀리게 도는 일의 원인을 실험으로 가려, 확인된 것과 추정을 갈라 적는다 |
 | `routes` | 사람 | 방향이 갈리는 곳에서 목표까지 가는 길을 둘 이상 견주어 고르게 한다 |
-| `scoped-commits` | agent | 변경을 의미 단위의 commit 으로 나누고 scope 중심 메시지를 붙인다 |
 | `sketch` | agent | 사용자가 아직 정하지 않은 것을 시안으로 만들어 보이고, 보고 정하게 한다 |
-| `topic-branch` | agent | 작업 하나를 branch 와 worktree 로 열고, 합치고, 정리한다 |
+| `topic-branch` | agent | 작업 하나를 따로 연 branch 와 worktree 에서 하고 main 에 commit 하나로 들인 뒤 지운다 |
 
 부르는 쪽이 agent 인 skill 은 요청이 `description` 의 조건에 맞으면 agent 가 스스로 부른다. 사람인 skill 은 `/<이름>` 으로 불러야 돈다.
 
@@ -93,7 +92,7 @@ output style 은 그 도구에서만 뜻이 있는 것을 정한다. 그 도구�
 
 | 대상 | 규약 | 규칙이 있는 곳 |
 |---|---|---|
-| commit | 제목은 `<scope>: <설명>` 이고, 본문은 모든 commit 에 쓴다 | `skills/scoped-commits/` |
-| branch | 작업 하나를 `<산출물>` branch 와 worktree 로 열고 `--no-ff` 로 합친다 | `skills/topic-branch/` |
+| commit | 작업 하나가 commit 하나다. 제목은 `<scope>: <설명>` 이고, 본문은 모든 commit 에 쓴다 | `skills/topic-branch/references/messages.md` |
+| branch | 작업 하나를 그 작업이 내놓을 것의 이름으로 연 branch 와 worktree 에서 하고, commit 하나를 main 의 끝에 붙인 뒤 지운다 | `skills/topic-branch/` |
 
-이 규약을 강제하는 장치는 없다. 규약은 skill 로만 전달된다.
+제목의 모양·폭·끝의 마침표와 본문이 있는지는 `skills/topic-branch/scripts/topic.py` 가 commit 을 만들 때 판정해서 어기면 거절한다. 그 script 를 거치지 않은 commit 을 막는 장치는 없다.
