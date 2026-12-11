@@ -2,9 +2,10 @@ import argparse
 import re
 import sys
 
-SIZE_COLUMNS = ["날짜", "할 일", "정할 것", "만든 것 가운데 slop", "지도의 줄 수"]
-VALUE_NAMES = ["할 일", "정할 것", "slop", "줄 수"]
-COUNTED_SECTIONS = ["정할 것", "범위", "만든 것", "크기"]
+SIZE_COLUMNS = ["날짜", "할 일", "남은 결정", "결과물 가운데 slop", "지도의 줄 수"]
+VALUE_NAMES = ["할 일", "남은 결정", "slop", "줄 수"]
+KIND_COLUMN = "바탕 여부"
+COUNTED_SECTIONS = ["남은 결정", "범위", "결과물", "크기"]
 UNESCAPED_PIPE = re.compile(r"(?<!\\)\|")
 
 
@@ -53,10 +54,12 @@ def require_sections(sections):
 
 def measure(lines, sections):
     _, todo_rows = first_table(lines, sections["범위"])
-    _, decision_rows = first_table(lines, sections["정할 것"])
-    made_header, made_rows = first_table(lines, sections["만든 것"])
-    kind_column = made_header.index("어느 쪽") if "어느 쪽" in made_header else None
-    slop_rows = [row for row in made_rows if kind_column is not None and "slop" in row[kind_column]]
+    _, decision_rows = first_table(lines, sections["남은 결정"])
+    made_header, made_rows = first_table(lines, sections["결과물"])
+    if KIND_COLUMN not in made_header:
+        raise ChartShapeError("결과물 표에 이 칸이 없다: " + KIND_COLUMN)
+    kind_column = made_header.index(KIND_COLUMN)
+    slop_rows = [row for row in made_rows if "slop" in row[kind_column]]
     return [len(todo_rows), len(decision_rows), len(slop_rows), len(lines)]
 
 

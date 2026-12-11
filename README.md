@@ -10,11 +10,11 @@
 
 ## skill 목록
 
-| skill | 부르는 쪽 | 하는 일 |
+| skill | 호출자 | 하는 일 |
 |---|---|---|
 | `agent-docs` | agent | skill, CLAUDE.md 처럼 agent 가 읽는 문서를 쓰고 고친다 |
 | `build` | 사람 | 남길 것 하나를 사용자가 말한 대로 만들고, 다시 읽어 정리한 뒤 확인을 돌린다 |
-| `chart` | 사람 | 큰 일 하나의 지도(목표, 범위, 지금 위치, 정할 것)를 문서 하나로 지키고, 다음 걸음을 맡을 skill 에 넘긴다 |
+| `chart` | 사람 | 큰 일 하나의 지도(목표, 범위, 지금 위치, 남은 결정)를 문서 하나로 지키고, 다음 걸음을 맡을 skill 에 넘긴다 |
 | `co-write` | agent | 사용자가 내놓을, 사람이 읽을 글을 사용자의 말과 자료로 같이 쓰고 고친다 |
 | `constrain` | 사람 | 지켜 온 제약에서 defining constraint 하나를 정하고, 방향을 one-pager 로 남긴다 |
 | `dig` | 사람 | 주제 하나를 직접 겪은 사람들의 말을 찾아, 물음마다 답으로 정리한다 |
@@ -23,15 +23,15 @@
 | `isolated-tdd` | 사람 | 기능 하나를 설계·테스트·구현·품질 agent 로 나눠 test-first 로 만든다 |
 | `learn` | agent | 기술·논문·영상·repo 하나를 큰 그림부터 설명하고 지도 한 장으로 남긴다 |
 | `map` | agent | 대화에서 설명하던 것을 그림·순서 글·표처럼 내용에 맞는 표현으로 HTML 한 장에 보인다 |
-| `preflight` | 사람 | 내보내려는 것에서 어느 부분이 slop 인지 가리고, 내보내기 전에 어떻게 할지 고르게 한다 |
+| `preflight` | 사람 | 내보낼 대상에서 어느 부분이 slop 인지 가리고, 내보내기 전에 어떻게 할지 고르게 한다 |
 | `retrace` | 사람 | 여러 session 에 걸친 작업의 방향이 어떻게 바뀌어 왔는지 session log 에서 되짚어 궤적으로 남긴다 |
-| `retro` | 사람 | 궤적과 agent 가 틀린 것의 기록을 읽고, 놓친 판단과 되풀이된 실수와 다음 방향을 회고한다 |
-| `rootcause` | 사람 | 만든 것이 틀리게 도는 일의 원인을 실험으로 가려, 확인된 것과 추정을 갈라 적는다 |
+| `retro` | 사람 | 궤적과 agent 의 실수 기록을 읽고, 놓친 판단과 되풀이된 실수와 다음 방향을 회고한다 |
+| `rootcause` | 사람 | 만든 것이 틀리게 도는 일의 원인을 실험으로 가려, 확인된 원인과 추정을 갈라 적는다 |
 | `routes` | 사람 | 방향이 갈리는 곳에서 목표까지 가는 길을 둘 이상 견주어 고르게 한다 |
 | `sketch` | agent | 사용자가 아직 정하지 않은 것을 시안으로 만들어 보이고, 보고 정하게 한다 |
 | `topic-branch` | agent | 작업 하나를 따로 연 branch 와 worktree 에서 하고 main 에 commit 하나로 들인 뒤 지운다 |
 
-부르는 쪽이 agent 인 skill 은 요청이 `description` 의 조건에 맞으면 agent 가 스스로 부른다. 사람인 skill 은 `/<이름>` 으로 불러야 돈다.
+호출자가 agent 인 skill 은 요청이 `description` 의 조건에 맞으면 agent 가 스스로 부른다. 사람인 skill 은 `/<이름>` 으로 불러야 돈다.
 
 ## 설치
 
@@ -54,15 +54,15 @@ bash install.sh <이름>
 
 `install.sh` 는 `SKILL.md` 가 있는 폴더만 skill 로 본다. 보조 파일은 skill 폴더 아래에 두고 `SKILL.md` 에서 상대 경로로 가리킨다. symlink 로 설치하므로 경로가 유지된다.
 
-| 폴더 | 담는 것 |
+| 폴더 | 내용 |
 |---|---|
 | `references/` | 필요할 때 읽는 보조 문서 |
 | `scripts/` | 실행 코드 |
 | `assets/` | 산출물에 쓰는 파일 |
 
-`SKILL.md` 를 쓸 때 정하는 것은 셋이다.
+`SKILL.md` 를 쓸 때 정할 항목은 셋이다.
 
-| 정하는 것 | 규칙 |
+| 정할 항목 | 규칙 |
 |---|---|
 | 이름 | `/<이름>` 명령은 폴더 이름에서 온다. frontmatter 의 `name` 은 목록에 보이는 label 일 뿐이지만, 둘이 다르면 헷갈리므로 폴더 이름과 같게 둔다 |
 | `description` | Claude 가 이 skill 을 부를지 판단하는 유일한 근거다. 무엇을 하는지와, 어떤 상황과 표현에서 불리는지를 같이 적는다 |
@@ -90,7 +90,7 @@ output style 은 그 도구에서만 뜻이 있는 것을 정한다. 그 도구�
 
 ## 규약
 
-| 대상 | 규약 | 규칙이 있는 곳 |
+| 대상 | 규약 | 규칙의 위치 |
 |---|---|---|
 | commit | 작업 하나가 commit 하나다. 제목은 `<scope>: <설명>` 이고, 본문은 모든 commit 에 쓴다 | `skills/topic-branch/references/messages.md` |
 | branch | 작업 하나를 그 작업이 내놓을 것의 이름으로 연 branch 와 worktree 에서 하고, commit 하나를 main 의 끝에 붙인 뒤 지운다 | `skills/topic-branch/` |

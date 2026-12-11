@@ -1,6 +1,9 @@
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import deps
 
@@ -15,7 +18,7 @@ def write_skill(root, name, body, references=None):
 
 def dependent_on(provider, uses, shape):
     return (
-        "# dependent\n\n## 의존\n\n| 의존 skill | 쓰는 것 | 요구하는 모양 |\n|---|---|---|\n"
+        "# dependent\n\n## 의존\n\n| 의존 skill | 쓰는 대상 | 요구하는 모양 |\n|---|---|---|\n"
         f"| `{provider}` | {uses} | {shape} |\n\n## 1. 읽는다\n"
     )
 
@@ -137,7 +140,7 @@ class DepsTest(unittest.TestCase):
         self.assertIn("판정할 이름이 없다", text)
 
     def test_a_name_in_the_providers_own_dependency_table_does_not_count(self):
-        provider = "# chart\n\n## 의존\n\n| 의존 skill | 쓰는 것 | 요구하는 모양 |\n|---|---|---|\n| `routes` | 응답 | `버린 길` |\n"
+        provider = "# chart\n\n## 의존\n\n| 의존 skill | 쓰는 대상 | 요구하는 모양 |\n|---|---|---|\n| `routes` | 응답 | `버린 길` |\n"
         write_skill(self.root, "chart", provider)
         write_skill(self.root, "routes", dependent_on("chart", "산출물", "표 `버린 길`") + "\n## 2. 돌려준다\n\n**응답**: `버린 길`\n")
         text, _ = deps.report(self.root, "chart")

@@ -24,7 +24,7 @@ spec 이 있는 기능 하나를 subagent 넷(설계, 테스트, 구현, 품질)
    └────────▶ [ 품질 ]     코드 품질을 본다. 테스트 코드를 열지 않는다
 ```
 
-| agent | 받는 것 | 돌려주는 것 | 열지 않는 것 | 역할 파일 |
+| agent | 받는 자료 | 돌려주는 자료 | 열지 않는 자료 | 역할 파일 |
 |---|---|---|---|---|
 | 설계 | spec, 사용자의 답, `gap-question-N`, `dispute-N` | `design.md`, `review.md`, `ruling-N.md` | 구현 코드 | [`references/design-agent.md`](references/design-agent.md) |
 | 테스트 | spec, `design.md`, `results-N`, `review.md`, `gaps-N`, `ruling-N` | `<work>/acceptance/`, `coverage.md`, `feedback-N.md`, `dispute-N.md`, `gap-question-N.md` | 구현 코드 | [`references/test-agent.md`](references/test-agent.md) |
@@ -48,7 +48,7 @@ spec 이 있는 기능 하나를 subagent 넷(설계, 테스트, 구현, 품질)
 | 낱말 | 뜻 |
 |---|---|
 | 메인 | 이 문서를 읽고 subagent 를 띄우는 agent |
-| design.md | 모든 판정의 기준이 되는 문서. 동작, 규칙 문장, 예, interface, 확인된 seam, 사용자가 정한 spec 의 빈 곳이 들어 있다 |
+| design.md | 모든 판정의 기준이 되는 문서. 동작, 규칙 문장, 예, interface, 확인된 seam, 사용자가 정한 spec 의 빈틈이 들어 있다 |
 | 동작 | 기능이 하는 일 하나. `B<n>` 으로 번호를 붙인다 |
 | 규칙 문장 | 동작의 규칙을, 지켜졌는지 하나씩 따로 판정할 수 있게 나눈 문장. `B<n>.<m>` 으로 번호를 붙이고, 문장마다 입력과 기대 출력이 있는 예를 둔다 |
 | seam | 바깥에서 동작을 관찰하는 공개 경계. 테스트는 확인된 seam 에서만 부른다 |
@@ -59,7 +59,7 @@ agent 가 테스트와 구현 가운데 어느 쪽이 틀렸는지 다툴 때는
 
 ## 파일
 
-| 파일 | 경로 | 모양을 정한 곳 |
+| 파일 | 경로 | 모양을 정한 글 |
 |---|---|---|
 | design.md | `<work>/design.md` | `references/design-agent.md` 의 "design.md 를 쓸 때" |
 | acceptance test | `<work>/acceptance/`. 7단계에서 저장소의 테스트를 두는 곳으로 옮긴다 | `references/test-agent.md` 의 "acceptance test 기준" |
@@ -79,9 +79,9 @@ agent 가 테스트와 구현 가운데 어느 쪽이 틀렸는지 다툴 때는
 
 ## 메인이 하는 일
 
-- 단계마다 subagent 하나를 새로 띄운다. 띄울 때 그 agent 에게 주는 것은 넷이다: 그 agent 의 역할 파일, 받는 것의 절대 경로, 돌려주는 것을 쓸 절대 경로, 열지 않는 경로.
+- 단계마다 subagent 하나를 새로 띄운다. 띄울 때 그 agent 에게 주는 것은 넷이다: 그 agent 의 역할 파일, 받는 자료의 절대 경로, 돌려주는 자료를 쓸 절대 경로, 열지 않는 경로.
 - 같은 agent 를 다시 부를 때는 SendMessage 로 이어 간다.
-- 표의 돌려주는 것은 그 agent 가 정해진 경로에 직접 쓰고 고친다. agent 는 최종 답에 쓴 경로를 적는다.
+- 표의 돌려주는 자료는 그 agent 가 정해진 경로에 직접 쓰고 고친다. agent 는 최종 답에 쓴 경로를 적는다.
 - 메인은 agent 가 쓴 파일을 옮겨 적지 않고, 다음 agent 에게도 내용 대신 경로를 넘긴다. 메인이 옮겨 적은 글은 줄고 바뀌는데, 그 글이 다음 판정의 기준이 되기 때문이다.
 - 메인은 역할 파일이 agent 에게 맡긴 일(테스트, 구현, design.md 를 쓰고 고치기)을 하지 않는다. 메인은 모든 파일을 보기 때문이다.
 - subagent 가 도구 권한이나 한도 때문에 자기 일을 끝내지 못하면, 막힌 것을 사용자에게 가져간다.
@@ -91,9 +91,9 @@ agent 가 테스트와 구현 가운데 어느 쪽이 틀렸는지 다툴 때는
 
 ## 1. 설계
 
-**의도**: design.md 가 spec 의 규칙과 단서를 빠짐없이 규칙 문장과 예로 담고, spec 이 정하지 않은 interface 와 seam 과 spec 의 빈 곳이 사용자에게 확인됐다.
+**의도**: design.md 가 spec 의 규칙과 단서를 빠짐없이 규칙 문장과 예로 담고, spec 이 정하지 않은 interface 와 seam 과 spec 의 빈틈이 사용자에게 확인됐다.
 
-1. 설계 agent 가 design.md 초안을 쓰고, 사용자에게 물을 것을 돌려준다. 물을 것은 spec 이 정하지 않은 interface, seam 후보, 빈 곳마다의 해석과 권하는 쪽이다.
+1. 설계 agent 가 design.md 초안을 쓰고, 사용자에게 물을 것을 돌려준다. 물을 것은 spec 이 정하지 않은 interface, seam 후보, 빈틈마다의 해석과 권고다.
 2. 메인이 물을 것을 한 메시지로 사용자에게 묻는다.
 3. 메인이 답을 설계 agent 에게 넘기고, 설계 agent 가 design.md 를 확정한다.
 
@@ -192,7 +192,7 @@ agent 가 테스트와 구현 가운데 어느 쪽이 틀렸는지 다툴 때는
 
 **의도**: 사용자가 무엇이 확인됐고 무엇이 남았는지 알고, acceptance test 가 저장소에 남는다.
 
-`<work>/acceptance/` 를 저장소에서 테스트를 두는 곳으로 옮기고 저장소의 테스트 실행 방법으로 한 번 돌린다. 사용자에게 다섯 가지를 보고한다: 단계마다 완료 기준의 판정, 사용자가 정한 것, 남은 버그와 그 이유, 품질 지적의 처리, 사용자에게 가져간 것.
+`<work>/acceptance/` 를 저장소에서 테스트를 두는 곳으로 옮기고 저장소의 테스트 실행 방법으로 한 번 돌린다. 사용자에게 다섯 가지를 보고한다: 단계마다 완료 기준의 판정, 사용자의 결정, 남은 버그와 그 이유, 품질 지적의 처리, 사용자에게 가져간 것.
 
 **산출물**: 저장소에 옮긴 acceptance test.
 
