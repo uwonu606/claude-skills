@@ -5,6 +5,12 @@ import sys
 SIZE_COLUMNS = ["날짜", "할 일", "남은 결정", "결과물 가운데 slop", "지도의 줄 수"]
 VALUE_NAMES = ["할 일", "남은 결정", "slop", "줄 수"]
 KIND_COLUMN = "바탕 여부"
+PROVISIONAL_COLUMN = "임시 선택"
+WAITING = "없다"
+BASIS_COLUMNS = ["#", "근거의 종류", "다시 만들 결과물", "드러나는 자리"]
+BASIS_KINDS_IN_READING_ORDER = ["짐작", "실물", "사용자의 말"]
+QUOTED_KIND = "사용자의 말"
+QUOTE_MARKS = ('"', "“")
 COUNTED_SECTIONS = ["남은 결정", "범위", "결과물", "크기"]
 UNESCAPED_PIPE = re.compile(r"(?<!\\)\|")
 
@@ -33,12 +39,25 @@ def first_table_range(lines, start, end):
     return table_start, table_end
 
 
+def table_ranges(lines, start, end):
+    found = []
+    table_range = first_table_range(lines, start, end)
+    while table_range is not None:
+        found.append(table_range)
+        table_range = first_table_range(lines, table_range[1], end)
+    return found
+
+
+def table_at(lines, table_range):
+    rows = [cells(lines[index]) for index in range(*table_range)]
+    return rows[0], rows[2:]
+
+
 def first_table(lines, section_range):
     table_range = first_table_range(lines, *section_range)
     if table_range is None:
         return [], []
-    rows = [cells(lines[index]) for index in range(*table_range)]
-    return rows[0], rows[2:]
+    return table_at(lines, table_range)
 
 
 def first_number(cell):
@@ -52,15 +71,114 @@ def require_sections(sections):
         raise ChartShapeError("지도에 이 절이 없다: " + ", ".join(missing))
 
 
+def is_waiting(provisional_cell):
+    return provisional_cell.startswith(WAITING)
+
+
+def basis_kind(basis_cell):
+    kind, _, detail = basis_cell.partition(":")
+    kind = kind.strip()
+    return kind if kind in BASIS_KINDS_IN_READING_ORDER and detail.strip() else None
+
+
+def decision_problems(header, rows):
+    provisional_at = header.index(PROVISIONAL_COLUMN)
+    problems = []
+    for row in rows:
+        if len(row) != len(header):
+            problems.append(f"남은 결정 표 {row[0]}번 줄의 칸 수가 표의 머리와 다르다")
+            continue
+        chosen = row[provisional_at]
+        if not chosen:
+            problems.append(f"남은 결정 표 {row[0]}번 줄의 {PROVISIONAL_COLUMN} 칸이 비었다")
+        elif is_waiting(chosen) and not chosen.partition(":")[2].strip():
+            problems.append(f"남은 결정 표 {row[0]}번 줄의 {PROVISIONAL_COLUMN} 칸이 '{WAITING}: <사용자의 답을 기다리는 까닭>'의 모양이 아니다")
+    return problems
+
+
+def basis_row_problems(row):
+    number = row[0]
+    if len(row) != len(BASIS_COLUMNS):
+        return [f"임시 선택의 근거 표 {number}번 줄의 칸 수가 표의 머리와 다르다"]
+    problems = []
+    kind = basis_kind(row[1])
+    if kind is None:
+        expected = ", ".join(f"'{name}: …'" for name in BASIS_KINDS_IN_READING_ORDER)
+        problems.append(f"임시 선택의 근거 표 {number}번 줄의 {BASIS_COLUMNS[1]} 칸이 {expected} 가운데 하나가 아니다")
+    elif kind == QUOTED_KIND and not any(mark in row[1] for mark in QUOTE_MARKS):
+        problems.append(f"임시 선택의 근거 표 {number}번 줄의 {QUOTED_KIND}이 따옴표 안에 없다")
+    for name, cell in zip(BASIS_COLUMNS[2:], row[2:]):
+        if not cell:
+            problems.append(f"임시 선택의 근거 표 {number}번 줄의 {name} 칸이 비었다")
+    return problems
+
+
+def reading_rank(provisional_cell, basis_row):
+    if is_waiting(provisional_cell):
+        return len(BASIS_KINDS_IN_READING_ORDER)
+    kind = basis_kind(basis_row[1]) if basis_row and len(basis_row) > 1 else None
+    return BASIS_KINDS_IN_READING_ORDER.index(kind) if kind else None
+
+
+def order_problems(decision_numbers, ranks, basis_numbers):
+    known = [(number, rank) for number, rank in zip(decision_numbers, ranks) if rank is not None]
+    problems = []
+    if [rank for _, rank in known] != sorted(rank for _, rank in known):
+        expected = ", ".join(BASIS_KINDS_IN_READING_ORDER + [f"{PROVISIONAL_COLUMN}이 없는 줄"])
+        problems.append(f"남은 결정 표의 줄이 {expected}의 차례가 아니다")
+    provisional_in_decision_order = [number for number in decision_numbers if number in basis_numbers]
+    basis_in_known_order = [number for number in basis_numbers if number in decision_numbers]
+    if provisional_in_decision_order != basis_in_known_order:
+        problems.append("임시 선택의 근거 표의 줄 차례가 남은 결정 표와 다르다")
+    return problems
+
+
+def provisional_problems(lines, sections):
+    ranges = table_ranges(lines, *sections["남은 결정"])
+    if not ranges:
+        return []
+    header, rows = table_at(lines, ranges[0])
+    if PROVISIONAL_COLUMN not in header:
+        return ["남은 결정 표에 이 칸이 없다: " + PROVISIONAL_COLUMN]
+    problems = decision_problems(header, rows)
+    provisional_at = header.index(PROVISIONAL_COLUMN)
+    complete_rows = [row for row in rows if len(row) == len(header) and row[provisional_at]]
+    provisional_numbers = [row[0] for row in complete_rows if not is_waiting(row[provisional_at])]
+    basis_header, basis_rows = table_at(lines, ranges[1]) if len(ranges) > 1 else (BASIS_COLUMNS, [])
+    if basis_header != BASIS_COLUMNS:
+        return problems + ["임시 선택의 근거 표의 칸이 양식과 다르다. 양식의 칸: " + " | ".join(BASIS_COLUMNS)]
+    basis_by_number = {row[0]: row for row in basis_rows}
+    for number in provisional_numbers:
+        if number not in basis_by_number:
+            problems.append(f"남은 결정 표 {number}번 줄에 임시 선택이 있는데 임시 선택의 근거 표에 {number}번 줄이 없다")
+    for row in basis_rows:
+        if row[0] not in provisional_numbers:
+            problems.append(f"임시 선택의 근거 표 {row[0]}번 줄은 남은 결정 표에서 임시 선택이 있는 줄이 아니다")
+        problems.extend(basis_row_problems(row))
+    ranks = [reading_rank(row[provisional_at], basis_by_number.get(row[0])) for row in complete_rows]
+    return problems + order_problems([row[0] for row in complete_rows], ranks, [row[0] for row in basis_rows])
+
+
+def require_provisional_shape(lines, sections):
+    problems = provisional_problems(lines, sections)
+    if problems:
+        raise ChartShapeError("\n".join(problems))
+
+
 def measure(lines, sections):
     _, todo_rows = first_table(lines, sections["범위"])
     _, decision_rows = first_table(lines, sections["남은 결정"])
     made_header, made_rows = first_table(lines, sections["결과물"])
+    return [len(todo_rows), len(decision_rows), len(slop_rows(made_header, made_rows)), len(lines)]
+
+
+def slop_rows(made_header, made_rows):
+    if not made_header:
+        return []
     if KIND_COLUMN not in made_header:
         raise ChartShapeError("결과물 표에 이 칸이 없다: " + KIND_COLUMN)
     kind_column = made_header.index(KIND_COLUMN)
-    slop_rows = [row for row in made_rows if "slop" in row[kind_column]]
-    return [len(todo_rows), len(decision_rows), len(slop_rows), len(lines)]
+    return [row for row in made_rows if "slop" in row[kind_column]]
 
 
 def size_table(lines, sections):
@@ -102,10 +220,16 @@ def write_lines(path, lines):
         chart.write("\n".join(lines) + "\n")
 
 
-def report(path):
+def checked_chart(path):
     lines = read_lines(path)
     sections = section_ranges(lines)
     require_sections(sections)
+    require_provisional_shape(lines, sections)
+    return lines, sections
+
+
+def report(path):
+    lines, sections = checked_chart(path)
     first_row, table_end = size_table(lines, sections)
     now = measure(lines, sections)
     print("지금: " + described(now))
@@ -124,9 +248,7 @@ def report(path):
 
 
 def add_row(path, name):
-    lines = read_lines(path)
-    sections = section_ranges(lines)
-    require_sections(sections)
+    lines, sections = checked_chart(path)
     first_row, table_end = size_table(lines, sections)
     has_rows = first_row < table_end
     rewrites_last_row = has_rows and cells(lines[table_end - 1])[0] == name
