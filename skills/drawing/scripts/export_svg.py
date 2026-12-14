@@ -10,6 +10,7 @@ from playwright.async_api import async_playwright
 
 VIEWER = "https://viewer.diagrams.net/js/viewer-static.min.js"
 WIDEST_DRAWING = 8000
+LIGHT_BACKGROUND = "color-scheme: light; background-color: #ffffff"
 
 
 def viewer_page(drawio_xml: str) -> str:
@@ -28,7 +29,7 @@ def make_inline_ready(svg: str) -> str:
         return svg
     svg = re.sub(r'\sstyle="[^"]*"', "", svg, count=1)
     view_box = f'viewBox="0 0 {width.group(1)} {height.group(1)}" width="{width.group(1)}" height="{height.group(1)}"'
-    return svg.replace("<svg", f"<svg {view_box}", 1)
+    return svg.replace("<svg", f'<svg {view_box} style="{LIGHT_BACKGROUND}"', 1)
 
 
 def rendered_scale(svg: str) -> float:

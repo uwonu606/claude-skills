@@ -51,7 +51,7 @@ sources:                      # 논문·문서·레포의 경로나 URL. 받은 
   3. 커밋을 하나씩 다시 써서 새 해시 셋이 생긴다
   4. feature 가 새 커밋 셋을 가리키고, 옛 자리는 reflog 에 남는다
 - 그림: pages/2026-11-27-rebase-whole.html
-- 바탕 그림: pages/2026-11-27-rebase-whole/base.drawio
+- 바탕 그림: pages/2026-11-27-rebase-whole/base.svg
 - 확인: "todo 목록에서 둘째 커밋 줄을 지우면 feature 에는 커밋이 몇 개 남나?" → "둘" — 맞음, `lab/04-drop.sh` → out-04.txt
 
 ## 확대 기록                    # 부품마다 제목 하나, 큰 그림의 부품 순서로. 사용자가 연 것만 적는다
