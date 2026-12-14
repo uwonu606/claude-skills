@@ -47,12 +47,12 @@ def chart(decisions, basis_rows=None, decision_header="| # | 남은 결정 | 선
             "",
             "| 결과물 | 바탕 여부 | 확인 범위와 미확인 범위 | 내보내기 전에 |",
             "|---|---|---|---|",
-            "| 목록 화면 | slop | 열어 봤다. 빈 목록은 안 봤다 | 고칠 것 |",
+            "| 목록 화면 | draft | 열어 봤다. 빈 목록은 안 봤다 | 고칠 것 |",
             "| 저장 | 바탕 | `make test` 통과. 큰 파일은 안 봤다 | 그대로 둔다 |",
             "",
             "## 크기",
             "",
-            "| 날짜 | 할 일 | 남은 결정 | 결과물 가운데 slop | 지도의 줄 수 |",
+            "| 날짜 | 할 일 | 남은 결정 | 결과물 가운데 draft | 지도의 줄 수 |",
             "|---|---|---|---|---|",
         ]
         + list(size_rows)
@@ -157,12 +157,12 @@ class CommandTest(unittest.TestCase):
             code = size.main()
         return code, printed.getvalue()
 
-    def test_report_counts_todos_decisions_slop_and_lines(self):
+    def test_report_counts_todos_decisions_draft_and_lines(self):
         markdown = chart([GUESSED, WAITING])
         code, printed = self.run_size(markdown)
         line_count = len(markdown.split("\n")) - 1
         self.assertEqual(code, 1)
-        self.assertIn(f"지금: 할 일 2 · 남은 결정 2 · slop 1 · 줄 수 {line_count}", printed)
+        self.assertIn(f"지금: 할 일 2 · 남은 결정 2 · draft 1 · 줄 수 {line_count}", printed)
         self.assertIn("크기 표에 행이 없다", printed)
 
     def test_added_row_makes_the_report_agree_with_the_chart(self):
@@ -198,11 +198,11 @@ class CommandTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertEqual(self.path.read_text(encoding="utf-8"), markdown)
 
-    def test_a_made_section_without_a_table_counts_no_slop(self):
+    def test_a_made_section_without_a_table_counts_no_draft(self):
         made_table = re.compile(r"(## 결과물\n\n)(?:\|.*\n)+")
         code, printed = self.run_size(made_table.sub(r"\1없다.\n", chart([GUESSED])))
         self.assertEqual(code, 1)
-        self.assertIn("slop 0", printed)
+        self.assertIn("draft 0", printed)
 
     def test_a_made_table_without_the_kind_column_is_reported(self):
         code, printed = self.run_size(chart([GUESSED]).replace("| 바탕 여부 |", "| 어느 쪽 |"))

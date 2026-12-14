@@ -2,8 +2,8 @@ import argparse
 import re
 import sys
 
-SIZE_COLUMNS = ["날짜", "할 일", "남은 결정", "결과물 가운데 slop", "지도의 줄 수"]
-VALUE_NAMES = ["할 일", "남은 결정", "slop", "줄 수"]
+SIZE_COLUMNS = ["날짜", "할 일", "남은 결정", "결과물 가운데 draft", "지도의 줄 수"]
+VALUE_NAMES = ["할 일", "남은 결정", "draft", "줄 수"]
 KIND_COLUMN = "바탕 여부"
 PROVISIONAL_COLUMN = "임시 선택"
 WAITING = "없다"
@@ -169,16 +169,16 @@ def measure(lines, sections):
     _, todo_rows = first_table(lines, sections["범위"])
     _, decision_rows = first_table(lines, sections["남은 결정"])
     made_header, made_rows = first_table(lines, sections["결과물"])
-    return [len(todo_rows), len(decision_rows), len(slop_rows(made_header, made_rows)), len(lines)]
+    return [len(todo_rows), len(decision_rows), len(draft_rows(made_header, made_rows)), len(lines)]
 
 
-def slop_rows(made_header, made_rows):
+def draft_rows(made_header, made_rows):
     if not made_header:
         return []
     if KIND_COLUMN not in made_header:
         raise ChartShapeError("결과물 표에 이 칸이 없다: " + KIND_COLUMN)
     kind_column = made_header.index(KIND_COLUMN)
-    return [row for row in made_rows if "slop" in row[kind_column]]
+    return [row for row in made_rows if "draft" in row[kind_column]]
 
 
 def size_table(lines, sections):
