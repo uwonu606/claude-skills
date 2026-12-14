@@ -25,8 +25,8 @@
 | `learn` | agent | 기술·논문·영상·repo 하나를 큰 그림부터 설명하고 지도 한 장으로 남긴다 |
 | `map` | agent | 대화에서 설명하던 것을 그림·순서 글·표처럼 내용에 맞는 표현으로 HTML 한 장에 보인다 |
 | `preflight` | agent | 내보낼 대상에서 어느 부분이 확인을 거치지 않은 draft 인지 가리고, 내보내기 전에 어떻게 할지를 권고와 함께 낸다 |
-| `retrace` | 사람 | 여러 session 에 걸친 작업의 방향이 어떻게 바뀌어 왔는지 session log 에서 되짚어 궤적으로 남긴다 |
-| `retro` | 사람 | 궤적과 agent 의 실수 기록을 읽고, 놓친 판단과 되풀이된 실수와 다음 방향을 회고한다 |
+| `retrace` | 사람 | 여러 session 에 걸친 작업에서 사용자가 자기 말로 방향을 잡은 곳을 session log 에서 되짚어 궤적으로 남기고, session 별로 읽는 HTML 보고서를 함께 낸다. hook 을 걸면 그 말을 나올 때마다 적어 둔다 |
+| `retro` | 사람 | 궤적과 agent 의 실수 기록을 읽고, 사용자가 방향을 잡아야 했던 곳을 자동화가 없던 곳과 있었는데 잘못된 곳으로 가르고, 자동화 시스템의 어느 자리에 무엇을 만들거나 고칠지를 낸다 |
 | `rootcause` | agent | 만든 것이 틀리게 도는 일의 원인을 실험으로 가려, 확인된 원인과 추정을 갈라 적는다 |
 | `routes` | agent | 방향이 갈리는 곳에서 목표까지 가는 길을 둘 이상 견주어 고르게 한다 |
 | `sketch` | agent | 사용자가 아직 정하지 않은 것을 시안으로 만들어 보이고, 보고 정하게 한다 |
@@ -96,4 +96,4 @@ output style 은 그 도구에서만 뜻이 있는 것을 정한다. 그 도구�
 | commit | 작업 하나가 commit 하나다. 제목은 `<scope>: <설명>` 이고, 본문은 모든 commit 에 쓴다 | `skills/topic-branch/references/messages.md` |
 | branch | 작업 하나를 그 작업이 내놓을 것의 이름으로 연 branch 와 worktree 에서 하고, commit 하나를 main 의 끝에 붙인 뒤 지운다 | `skills/topic-branch/` |
 
-제목의 모양·폭·끝의 마침표와 본문이 있는지는 `skills/topic-branch/scripts/topic.py` 가 commit 을 만들 때 판정해서 어기면 거절한다. 그 script 를 거치지 않은 commit 을 막는 장치는 없다.
+제목의 모양·폭·끝의 마침표, 제목 다음의 빈 줄, 본문이 있는지는 `skills/topic-branch/scripts/topic.py` 가 commit 을 만들 때 판정해서 어기면 거절한다. 그 script 를 거치지 않은 commit 을 막는 장치는 없다.

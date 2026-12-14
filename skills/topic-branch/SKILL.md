@@ -65,7 +65,7 @@ script 가 `거절:` 로 시작하는 줄을 내면 main 과 branch 의 commit �
 
 작업 하나가 commit 하나다. 고친 영역이 여럿이거나 파일이 많아도 나누지 않는다. 이유가 여럿이면 본문에 이유마다 적는다.
 
-[`references/messages.md`](references/messages.md) 를 읽고 메시지를 쓴 뒤 `commit` 에 stdin 으로 준다. `commit` 은 worktree 의 commit 하지 않은 변경과 branch 에 이미 있던 commit 을 모두 commit 하나로 모은다. 메시지가 그 글의 규칙 가운데 기계가 가릴 수 있는 넷(제목의 모양, 제목의 폭, 제목 끝의 마침표, 본문이 있는지)을 어기면 거절한다. 그 뒤에 더 고쳤으면 메시지를 고쳐 다시 부른다. commit 은 다시 하나로 모인다.
+[`references/messages.md`](references/messages.md) 를 읽고 메시지를 쓴 뒤 `commit` 에 stdin 으로 준다. `commit` 은 worktree 의 commit 하지 않은 변경과 branch 에 이미 있던 commit 을 모두 commit 하나로 모은다. 메시지가 그 글의 규칙 가운데 기계가 가릴 수 있는 다섯(제목의 모양, 제목의 폭, 제목 끝의 마침표, 제목 다음의 빈 줄, 본문이 있는지)을 어기면 거절한다. 그 뒤에 더 고쳤으면 메시지를 고쳐 다시 부른다. commit 은 다시 하나로 모인다.
 
 **산출물**: `<이름>` branch 의 commit 하나.
 
