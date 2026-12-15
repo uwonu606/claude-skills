@@ -202,7 +202,7 @@ disable-model-invocation: true
 
 - 원인 문서의 "고친 결과" 절에 실패한 줄이 하나 이상 있는 틀어진 일을 `rootcause` 에 넘길 때는 새 subagent 에 넘긴다. 앞의 고침을 지켜본 대화는 그 고침이 기댄 전제를 그대로 들고 있어서 같은 원인으로 다시 가기 쉽다. 앞에서 해 본 것은 작업 폴더의 원인 문서에 있다.
 - `preflight` 도 새 subagent 에 넘긴다. 만든 것을 지켜본 대화는 자기가 만든 것을 느슨하게 가린다.
-- `isolated-tdd` 는 새 subagent 에 넘기지 않고 이 session 이 그 단계를 따른다. 그 skill 은 subagent 넷을 띄워 일을 나누는데, subagent 는 subagent 를 띄우지 못한다.
+- `isolated-tdd` 는 새 subagent 에 넘기지 않고 이 session 이 그 단계를 따른다. 그 skill 이 스스로 subagent 넷을 새로 띄워 일을 나누므로, 이 대화가 지켜본 것은 그 넷에 넘어가지 않는다.
 - 사용자가 빠르게 만들라고 말했는데 경계 조건의 세 조건 가운데 읽히지 않는 것이 있으면 `만드는 방식` 을 주지 않고, 읽히지 않은 조건을 남은 결정에 올린다.
 
 **돌려받을 때**
