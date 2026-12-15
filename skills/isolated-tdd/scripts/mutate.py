@@ -1,6 +1,9 @@
 """usage: mutate.py <impl.py> <test-path> [<test-path> ...]
 
 impl.py 에 버그를 하나씩 넣어 테스트를 돌린다. 테스트가 잡지 못한(살아남은) 버그를 줄 번호와 바뀐 코드로 적는다.
+
+버그를 넣은 사본은 임시 폴더에 impl.py 와 같은 이름으로 두고, 그 폴더를 현재 폴더와 PYTHONPATH 로 해서 테스트를 돌린다.
+테스트가 구현을 다른 경로에서 읽으면 사본을 보지 못해 버그가 모두 살아남는다.
 """
 import ast
 import importlib.util
@@ -117,6 +120,8 @@ def main():
             survivors.append((line, before, after))
     shutil.rmtree(work, ignore_errors=True)
     print(f"버그 {n}개 중 테스트가 잡은 것 {n - len(survivors)}, 살아남은 것 {len(survivors)}")
+    if survivors and len(survivors) == n:
+        print(f"하나도 잡지 못했다. 테스트가 현재 폴더에 둔 사본({name}) 대신 다른 경로의 구현을 부르는지 먼저 본다.")
     for line, before, after in survivors:
         print(f"- {name}:{line}  `{before}` -> `{after}`")
 
