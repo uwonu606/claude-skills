@@ -2,6 +2,8 @@
 
 scheduler 를 걸거나 뗄 때와, 보관 파일에 말이 쌓이지 않는 까닭을 찾을 때 읽는다.
 
+**의도**: scheduler 를 걸었으면 이 skill 을 부르지 않아도 한 시간마다 log 의 말이 보관 파일로 옮겨지고, 뗐으면 더는 돌지 않는다. 말이 쌓이지 않았으면 그 까닭이 있는 자리가 가려졌다.
+
 Claude Code 는 오래된 session log 를 지운다. 남겨 두는 날 수는 `~/.claude/settings.json` 의 `cleanupPeriodDays` 이고, 적혀 있지 않으면 30일이다(Claude Code 의 settings 문서). `scripts/crawl.py` 는 log 가 지워지기 전에 그 안의 말을 보관 파일로 옮겨 둔다. 옮기기만 한다. 그 말이 개입인지 받은 말인지는 `SKILL.md` 의 2단계가 궤적을 세울 때 가른다.
 
 `<스킬>`은 설치된 `retrace` 폴더의 절대 경로다. `<home>`은 `SKILL.md` 의 파일 표에 있다.
@@ -42,19 +44,15 @@ launchctl print gui/$(id -u)/retrace.crawl   # launchd 가 이 job 을 알고 �
 | 증상 | 확인할 자리 |
 |---|---|
 | `status` 가 `never crawled` 를 찍는다 | 한 번도 돌지 않았다. `crawl` 을 손으로 돌려 본다 |
-| `status` 의 마지막 `run` 이 간격보다 오래됐다 | `launchctl print` 로 job 이 걸려 있는지 본다. 컴퓨터가 잠든 동안에는 돌지 않는다. 깨어난 뒤 밀린 것이 언제 도는지는 재지 않았다 |
+| `status` 의 마지막 `run` 이 간격보다 오래됐다 | `launchctl print` 로 job 이 걸려 있는지 본다. 컴퓨터가 잠든 동안에는 돌지 않는다 |
 | job 은 걸려 있는데 `run` 이 늘지 않는다 | `<home>/crawl.err`. launchd 가 script 의 오류 출력을 적는 파일이다 |
 | `compare` 가 보관 파일에 없는 말을 센다 | 그 줄에 나온 log 의 보관 파일이나 보관 장부를 손으로 고친 적이 있는지 본다 |
 
 ## 미확인 범위
 
-이 글의 거는 법과 떼는 법은 실제로 걸어서 확인한 것이 아니다.
-
 | 확인 범위 | 미확인 범위 |
 |---|---|
-| `schedule` 이 찍은 job 이 `plutil -lint` 를 통과한다. job 에 적힌 명령을 환경 변수를 비운 채 손으로 돌리면 `crawl` 이 돈다 | launchd 가 그 job 을 걸 때와 한 시간마다 돌리는 것, `launchctl` 명령 세 줄, 컴퓨터가 잠들었다 깬 뒤, `<home>/crawl.err` 에 실제로 적히는 글 |
-
-처음 걸 때 `status` 의 `run` 줄이 걸자마자 하나, 한 시간 뒤에 하나 더 느는지 본다.
+| `schedule` 이 찍은 job 을 launchd 에 걸면 걸자마자 한 번, 그 뒤 한 시간마다 돈다. `launchctl print` 가 그 job 의 `runs` 와 `last exit code` 를 찍는다(2026-12-15, macOS 14.5 에서 네 번 도는 것까지 봤다) | 떼는 법의 두 줄, 컴퓨터가 잠들었다 깬 뒤 밀린 것이 도는지, `<home>/crawl.err` 에 실제로 적히는 글 |
 
 ## 떼는 법
 
@@ -64,3 +62,8 @@ rm ~/Library/LaunchAgents/retrace.crawl.plist
 ```
 
 떼어도 보관 파일과 보관 장부는 남는다. scheduler 없이도 `SKILL.md` 의 1단계가 시작할 때마다 한 번 옮기므로, 남겨 두는 날 수 안에 이 skill 을 한 번이라도 돌리면 그 사이의 말은 옮겨진다.
+
+**완료 기준**:
+- 걸었으면 `launchctl print` 가 그 job 을 찍고, `status` 의 마지막 `run` 줄의 시각이 건 뒤다. 그 `run` 줄이 응답에 있다.
+- 뗐으면 `launchctl print` 가 그 job 을 찾지 못하고 `~/Library/LaunchAgents/retrace.crawl.plist` 가 없다.
+- 까닭을 찾았으면 증상 표의 어느 행인지와 그 행의 확인할 자리에서 본 것이 응답에 있다.
