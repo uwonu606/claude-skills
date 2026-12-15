@@ -49,7 +49,7 @@ disable-model-invocation: true
 
 ## 용어
 
-지도, 기록, 바탕, draft, 시안, 내보낸다, 밝힌 draft, slop, 사용자가 말한 줄의 뜻은 [`../chart/references/shared.md`](../chart/references/shared.md) 에 있다. 이 skill 을 시작할 때 읽는다. 그 파일은 결정자를 적는 법과 draft 를 그대로 내보내도 되는지를 가르는 경계 조건도 정한다.
+지도, 기록, 바탕, draft, 시안, 내보낸다, alpha, slop, 사용자가 말한 줄의 뜻은 [`../chart/references/shared.md`](../chart/references/shared.md) 에 있다. 이 skill 을 시작할 때 읽는다. 그 파일은 결정자를 적는 법과 draft 를 그대로 내보내도 되는지를 가르는 경계 조건도 정한다.
 
 | 낱말 | 뜻 |
 |---|---|
