@@ -7,6 +7,7 @@ from pathlib import Path
 
 MAIN = "main"
 WORKTREES = Path(".claude") / "worktrees"
+DROPPED = "topic-dropped"
 NAME = re.compile(r"[A-Za-z0-9._-]{1,64}")
 TITLE = re.compile(r"[^:]+: \S.*")
 TITLE_MAX_COLUMNS = 72
@@ -195,6 +196,46 @@ def move_onto_main(branch, worktree):
     return MOVED_ONTO_MAIN
 
 
+def write_changes_since_main(branch, worktree, cwd, patch):
+    base = git("merge-base", MAIN, branch, cwd=cwd)
+    if worktree is None:
+        git("diff", "--binary", f"--output={patch}", base, branch, cwd=cwd)
+        return
+    git("add", "-A", cwd=worktree)
+    git("diff", "--cached", "--binary", f"--output={patch}", base, cwd=worktree)
+
+
+def drop(branch):
+    if branch == MAIN:
+        raise Refused(f"{MAIN} 은 버릴 branch 가 아니다")
+    main_worktree = required_worktree(MAIN)
+    if not exists(f"refs/heads/{branch}", cwd=main_worktree):
+        raise Refused(f"{branch} branch 가 없다")
+    worktree = worktree_of(branch, cwd=main_worktree)
+    if worktree is not None and not worktree.exists():
+        worktree = None
+    if worktree is not None:
+        refuse_while_rebasing(worktree)
+    folder = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=main_worktree)) / DROPPED
+    patch = folder / f"{branch}.patch"
+    if patch.exists():
+        raise Refused(f"{patch} 가 이미 있다. 옮기거나 지운 뒤 다시 부른다")
+    folder.mkdir(exist_ok=True)
+    write_changes_since_main(branch, worktree, main_worktree, patch)
+    if patch.stat().st_size:
+        print(f"남김 {patch}")
+        print(f"되살리려면 새 worktree 에서 git apply {patch}")
+    else:
+        patch.unlink()
+        print("남길 변경이 없다")
+    if worktree is not None:
+        git("worktree", "remove", "--force", str(worktree), cwd=main_worktree)
+    git("worktree", "prune", cwd=main_worktree)
+    git("branch", "-q", "-D", branch, cwd=main_worktree)
+    print(f"지움 worktree {worktree or '없음'}, branch {branch}")
+    return DONE
+
+
 def list_branches():
     print("branch\tmain 에 없는 commit\tcommit 하지 않은 변경\tworktree")
     for branch in git("branch", "--format=%(refname:short)").splitlines():
@@ -218,6 +259,9 @@ def main(argv=None):
         "commit", help="branch 의 모든 변경을 commit 하나로 모은다. 메시지는 stdin 으로 받는다"
     ).add_argument("branch")
     commands.add_parser("land", help="commit 하나를 main 에 들이고 worktree 와 branch 를 지운다").add_argument("branch")
+    commands.add_parser(
+        "drop", help="branch 의 변경을 patch 하나로 남기고 worktree 와 branch 를 지운다"
+    ).add_argument("branch")
     commands.add_parser("list", help="main 이 아닌 branch 마다 남은 것을 보인다")
     args = parser.parse_args(argv)
     try:
@@ -227,6 +271,8 @@ def main(argv=None):
             return commit_as_one(args.branch, sys.stdin.read())
         if args.command == "land":
             return land(args.branch)
+        if args.command == "drop":
+            return drop(args.branch)
         return list_branches()
     except Refused as refusal:
         print(f"거절: {refusal}", file=sys.stderr)

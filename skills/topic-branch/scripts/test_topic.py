@@ -255,6 +255,61 @@ class TopicTest(unittest.TestCase):
         self.assertEqual(rows["no-worktree"], ["0", "없음", "없음"])
         self.assertNotIn("main", rows)
 
+    def dropped_patch(self, name):
+        return self.repo / ".git" / "topic-dropped" / f"{name}.patch"
+
+    def test_drop_keeps_committed_uncommitted_and_new_files_in_one_patch(self):
+        worktree = self.committed()
+        self.write(worktree, "b.txt", "BEE\n")
+        self.write(worktree, "new.txt", "fresh\n")
+        done = topic(self.repo, "drop", "greeting")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        patch = self.dropped_patch("greeting")
+        self.assertIn(f"남김 {patch}", done.stdout)
+        self.assertFalse(worktree.exists())
+        self.assertEqual(git(self.repo, "branch", "--list", "greeting"), "")
+        git(self.repo, "apply", str(patch))
+        self.assertEqual((self.repo / "a.txt").read_text(encoding="utf-8"), "ONE\ntwo\nthree\n")
+        self.assertEqual((self.repo / "b.txt").read_text(encoding="utf-8"), "BEE\n")
+        self.assertEqual((self.repo / "new.txt").read_text(encoding="utf-8"), "fresh\n")
+
+    def test_drop_writes_no_patch_when_nothing_changed(self):
+        worktree = self.opened()
+        done = topic(self.repo, "drop", "greeting")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("남길 변경이 없다", done.stdout)
+        self.assertFalse(self.dropped_patch("greeting").exists())
+        self.assertFalse(worktree.exists())
+
+    def test_drop_refuses_to_overwrite_an_earlier_patch_and_keeps_the_work(self):
+        self.committed()
+        self.assertEqual(topic(self.repo, "drop", "greeting").returncode, 0)
+        worktree = self.committed()
+        done = topic(self.repo, "drop", "greeting")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("이미 있다", done.stderr)
+        self.assertTrue(worktree.exists())
+
+    def test_drop_keeps_the_commits_of_a_branch_whose_folder_is_gone(self):
+        worktree = self.committed()
+        shutil.rmtree(worktree)
+        done = topic(self.repo, "drop", "greeting")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("ONE", self.dropped_patch("greeting").read_text(encoding="utf-8"))
+        self.assertEqual(git(self.repo, "branch", "--list", "greeting"), "")
+
+    def test_drop_keeps_bytes_that_are_not_text(self):
+        worktree = self.opened()
+        (worktree / "blob.bin").write_bytes(bytes([0, 255, 254, 10, 13, 128]))
+        done = topic(self.repo, "drop", "greeting")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        git(self.repo, "apply", str(self.dropped_patch("greeting")))
+        self.assertEqual((self.repo / "blob.bin").read_bytes(), bytes([0, 255, 254, 10, 13, 128]))
+
+    def test_drop_refuses_main_and_unknown_branches(self):
+        self.assertEqual(topic(self.repo, "drop", "main").returncode, 1)
+        self.assertEqual(topic(self.repo, "drop", "nothing").returncode, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
