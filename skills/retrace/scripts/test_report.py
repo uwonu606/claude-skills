@@ -115,6 +115,11 @@ class ReportTest(unittest.TestCase):
         self.assertLess(second.index("범위가 넓다"), second.index("권하는 대로 진행해"))
         self.assertIn("셋으로 좁혀 가기를 권한다", second)
 
+    def test_a_row_and_an_accepted_word_each_have_an_address_another_page_can_link_to(self):
+        self.assertIn('id="row-2"', self.part_of("cccccccc"))
+        self.assertIn('id="accepted-1"', self.part_of("cccccccc"))
+        self.assertIn("A1 · 12-11 10:04", self.part_of("cccccccc"))
+
     def test_a_session_shows_its_first_word_its_skills_and_where_it_went(self):
         first = self.part_of("aaaaaaaa")
         self.assertIn("지도를 세워 줘", first)

@@ -1,5 +1,4 @@
 import argparse
-import glob
 import html
 import os
 import re
@@ -181,7 +180,7 @@ def stretches(picture_lines):
 def sessions_read(directories):
     found = {}
     for directory in directories:
-        loaded = {os.path.basename(path)[:8]: turns.skills_loaded(path) for path in glob.glob(os.path.join(directory, "*.jsonl"))}
+        loaded = turns.skills_loaded_by_session(directory)
         for started, session_id, session_turns in turns.sessions(directory):
             found[session_id] = {"started": started, "turns": session_turns, "skills": loaded.get(session_id, [])}
     return found
@@ -235,8 +234,11 @@ def interventions(trace_sections, sessions):
 
 
 def accepted_words(trace_sections, sessions):
-    rows = table_rows(trace_sections.get("받은 말", []))
-    return [placed(row, turns.QUOTED.findall(row.get("받은 말", "")), sessions) for row in rows if row.get("session")]
+    listed = [row for row in table_rows(trace_sections.get("받은 말", [])) if row.get("session")]
+    return [
+        {**placed(row, turns.QUOTED.findall(row.get("받은 말", "")), sessions), "position": position}
+        for position, row in enumerate(listed, start=1)
+    ]
 
 
 def answer_block(label, text):
@@ -280,8 +282,8 @@ def intervention_card(row):
 
 def accepted_card(word):
     return (
-        "<article class=\"item accepted\">"
-        f"<div class=\"meta\"><span class=\"badge\">받은 말</span>{inline(word.get('시각', ''))}</div>"
+        f"<article class=\"item accepted\" id=\"accepted-{word['position']}\">"
+        f"<div class=\"meta\"><span class=\"badge\">받은 말</span>A{word['position']} · {inline(word.get('시각', ''))}</div>"
         f"{quotes_block(word['quotes'])}"
         f"<p class=\"meta\">받은 구절: {inline(word.get('받은 구절', ''))}</p>"
         f"{answer_block('그 말 앞의 agent 답 (끝부분)', clipped_end(word['before'], ANSWER_BEFORE_CHARACTERS))}"

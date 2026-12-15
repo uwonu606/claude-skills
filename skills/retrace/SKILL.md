@@ -14,7 +14,7 @@ disable-model-invocation: true
 
 궤적에는 log 와 작업이 남긴 기록에서 확인한 것만 적는다. 어느 개입을 자동화할 수 있는지의 풀이와 고칠 곳의 제안은 `retro` skill 이 궤적 파일을 읽고 낸다. 요청에 물음이 함께 왔으면 궤적을 남긴 뒤, 그 물음은 `retro` 가 맡는다고 보고에 적는다.
 
-사용자의 말은 두 곳에 남는다. Claude Code 의 session log 와, hook 이 말이 나올 때마다 적어 두는 기록 파일이다. script 는 session log 를 읽고, log 가 지워진 session 만 기록 파일에서 읽는다. hook 을 거는 법은 [`references/hook.md`](references/hook.md) 에 있고, hook 을 걸 때와 기록 파일에 말이 쌓이지 않는 까닭을 찾을 때 읽는다.
+Claude Code 는 오래된 session log 를 지운다. 그래서 `scripts/crawl.py` 가 모든 log 폴더의 session log 에서 사용자의 말, agent 의 답, 열린 skill 을 보관 파일로 옮겨 두고, log 마다 어디까지 옮겼는지를 보관 장부에 적어 같은 말을 두 번 옮기지 않는다. 이 skill 이 시작할 때 한 번 돌린다. 사용자가 scheduler 를 걸어 두었으면 그 사이에도 정해진 간격으로 돈다. 나머지 script 는 session log 를 읽고, log 가 지워진 session 만 보관 파일에서 읽는다. scheduler 를 거는 법은 [`references/schedule.md`](references/schedule.md) 에 있고, scheduler 를 걸거나 뗄 때와 보관 파일에 말이 쌓이지 않는 까닭을 찾을 때 읽는다.
 
 요청 범위 안에서 읽는 자료의 종류는 일부러 좁힌다. 아래가 이 skill 이 읽는 범위와 포기한 범위다. 포기한 범위를 읽게 하려면 요청이 그것을 말해야 한다.
 
@@ -39,7 +39,7 @@ disable-model-invocation: true
 
 | 단계 | 하는 일 | 메모·산출물·응답 |
 |---|---|---|
-| 1. 재료를 모은다 | 요청 범위를 정하고, 있는 궤적 파일을 다시 쓸지 가르고, 이번에 읽을 session log 와 작업이 남긴 기록을 찾는다 | 메모: 요청 범위, 판정, 넣은 log 폴더와 session 목록 |
+| 1. 재료를 모은다 | log 를 보관 파일로 옮기고, 요청 범위를 정하고, 있는 궤적 파일을 다시 쓸지 가르고, 이번에 읽을 session log 와 작업이 남긴 기록을 찾는다 | 메모: 요청 범위, 판정, 넣은 log 폴더와 session 목록 |
 | 2. 궤적을 세운다 | 사람이 친 말을 개입과 받은 말로 가르고, 개입마다 종류, 계기, 열린 skill 을 적는다 | 메모: 궤적 표 |
 | 3. 궤적을 남기고 알린다 | 궤적을 그림과 표로 파일에 적고, 따옴표를 log 와 대조하고, session 별 보고서를 만들고, 최저 기준으로 판정해 보고한다 | 산출물: 궤적 파일, 궤적 보고서. 응답: 보고 |
 
@@ -55,7 +55,6 @@ disable-model-invocation: true
 | 의존 skill | 쓰는 대상 | 요구하는 모양 |
 |---|---|---|
 | `chart` | 산출물 `CHART.md`, `CHART-LOG.md` | `CHART.md` 의 절 `지나온 길` |
-| `retro` | 산출물 회고 파일 | 경로 `<home>/<slug>/<YYYY-MM-DD>.md`. 예전 회고 파일에 든 궤적 표는 지금은 쓰지 않는 옛 모양이어서 이름으로 요구하지 않는다 |
 
 ## 용어
 
@@ -82,8 +81,9 @@ disable-model-invocation: true
 | 작업 하나 | `<home>/<slug>/`. slug 는 작업 이름의 영문 kebab 이다 |
 | 궤적 파일 | `<home>/<slug>/trace-<YYYY-MM-DD>.md`. 날짜는 되짚은 날이다. 같은 날 요청 범위가 다른 궤적 파일이 이미 있으면 `trace-<YYYY-MM-DD>-2.md` 처럼 번호를 붙인다. 이 skill 의 산출물이고, 모양은 3단계에 있다 |
 | 궤적 보고서 | 궤적 파일 곁의, 이름이 같고 확장자가 `.html` 인 파일. 궤적 표의 행과 받은 말을 session 마다 시간순으로 놓고 말마다 앞뒤의 agent 답을 붙인 한 장이다. `scripts/report.py` 가 궤적 파일과 log 에서 만든다. 사람이 읽는 산출물이고, 다른 skill 은 궤적 파일을 읽는다 |
-| 회고 파일 | `<home>/<slug>/<YYYY-MM-DD>.md`. `retro` 가 쓴다. 이 skill 은 읽기만 한다 |
-| 기록 파일 | `<home>/said.jsonl`. hook 이 사람이 친 말과 그 앞의 agent 답을 한 줄씩 더한다. script 가 읽고, 이 skill 은 직접 열지 않는다 |
+| 예전 회고 파일 | `<home>/<slug>/<YYYY-MM-DD>.md`. 궤적 표가 같은 파일에 들어 있던 때의 회고다. 이 skill 은 읽기만 한다 |
+| 보관 파일 | `<home>/turns/<log 폴더 이름>/<session id>.jsonl`. `scripts/crawl.py` 가 그 session 의 log 에서 사용자의 말, agent 의 답, 열린 skill 을 한 줄씩 옮겨 둔다. script 가 읽고, 이 skill 은 직접 열지 않는다 |
+| 보관 장부 | `<home>/crawl.json`. log 마다 어디까지 옮겼는지와, 옮긴 때마다 읽은 log 의 수와 새로 옮긴 말의 수가 든다. `scripts/crawl.py` 가 쓴다 |
 
 ## 1. 재료를 모은다
 
@@ -103,6 +103,12 @@ disable-model-invocation: true
 - 경로를 바꾸는 규칙이 글자마다 달라서 폴더 이름은 짐작하지 않고 `ls ~/.claude/projects/` 에서 찾는다.
 - 다른 폴더의 session 은 `작업` 이 그 폴더나 session 을 말했을 때만 넣는다. 그때는 그 폴더에서 이 작업이 주제인 session 만 넣고, 넣은 것과 뺀 것을 까닭과 함께 메모에 적는다.
 
+**log 를 먼저 보관 파일로 옮긴다.** 다른 것을 읽기 전에 아래 명령을 한 번 돌린다. 지난번에 옮긴 곳 뒤만 읽으므로 scheduler 가 돌고 있어도 돌린다. 출력 한 줄(log 의 수, 읽은 log 의 수, 새로 옮긴 말의 수)은 메모에 남긴다.
+
+```bash
+python3 -I <스킬>/scripts/crawl.py crawl   # 모든 log 폴더에서 지난번 뒤에 생긴 말을 <home>/turns/ 로 옮긴다
+```
+
 **log 는 script 로 읽는다.** script 는 시각을 현지 시간대로 찍고 사용자의 말을 글자 그대로 뽑는다.
 
 ```bash
@@ -113,7 +119,7 @@ python3 -I <스킬>/scripts/turns.py skills <로그 폴더>                     
 python3 -I <스킬>/scripts/turns.py quotes <궤적 파일> <로그 폴더> [<로그 폴더> …]       # 궤적 표의 따옴표 가운데 log 의 사용자 말에 없는 것
 ```
 
-`users` 는 사람이 친 말만 뽑는다. 대화를 줄인 요약, 배경 작업과 다른 agent 가 보낸 알림은 뽑지 않는다. 빈 줄 다음의 `skill before:` 줄, `agent before:` 줄, 그 아래 줄이 한 묶음이다. `skill before:` 줄은 아래 말을 치기 전에 그 session 에서 마지막으로 열린 skill 의 이름, 연 쪽(`user` 는 사용자가 명령으로, `agent` 는 agent 가 열었다), 열린 시각이고 사용자의 말이 아니다. `agent before:` 줄은 아래 말을 치기 전에 사용자가 받은 agent 답의 끝이고 사용자의 말이 아니다. 사용자가 답을 끊은 표시도 뽑지 않는다. log 가 지워진 session 의 말은 기록 파일에서 가져와 같은 모양으로 찍는다.
+`users` 는 사람이 친 말만 뽑는다. 대화를 줄인 요약, 배경 작업과 다른 agent 가 보낸 알림은 뽑지 않는다. 빈 줄 다음의 `skill before:` 줄, `agent before:` 줄, 그 아래 줄이 한 묶음이다. `skill before:` 줄은 아래 말을 치기 전에 그 session 에서 마지막으로 열린 skill 의 이름, 연 쪽(`user` 는 사용자가 명령으로, `agent` 는 agent 가 열었다), 열린 시각이고 사용자의 말이 아니다. `agent before:` 줄은 아래 말을 치기 전에 사용자가 받은 agent 답의 끝이고 사용자의 말이 아니다. 사용자가 답을 끊은 표시도 뽑지 않는다. log 가 지워진 session 의 말은 보관 파일에서 가져와 같은 모양으로 찍는다.
 
 `users` 는 출력의 둘째 줄에 뽑은 말의 첫 시각과 마지막 시각을 `# read <첫 시각> ~ <마지막 시각>` 으로 찍고, 뽑은 말이 없으면 `# read nothing` 을 찍는다. 이번 요청의 읽은 기간은 이 줄의 두 시각이다. log 폴더가 여럿이면 가장 이른 첫 시각과 가장 늦은 마지막 시각이다.
 
@@ -140,9 +146,10 @@ python3 -I <스킬>/scripts/turns.py quotes <궤적 파일> <로그 폴더> [<�
 
 기록은 그때 정리된 결론이라, 판단이 나뉘던 순간은 log 에만 남는다.
 
-**메모**: 요청 범위의 세 항목, `판정`, 지난 궤적의 경로나 `없음`, `--after` 로 돌린 출력의 `# read` 줄과 거기 나온 session 마다 요청 범위에 드는지, 넣은 log 폴더와 session 수, 이번 요청의 읽은 기간, 읽을 기록 파일.
+**메모**: 요청 범위의 세 항목, `판정`, 지난 궤적의 경로나 `없음`, `--after` 로 돌린 출력의 `# read` 줄과 거기 나온 session 마다 요청 범위에 드는지, 넣은 log 폴더와 session 수, 이번 요청의 읽은 기간, 읽을 기록 파일, `crawl.py` 의 출력 한 줄.
 
 **완료 기준**:
+- `crawl.py` 의 출력 한 줄이 메모에 있다.
 - 요청 범위의 세 항목이 조건으로 적혀 있다.
 - `판정` 이 셋 가운데 하나로 있고, 지난 궤적을 찾아본 결과가 경로나 `없음`으로 있다. `없음` 이면 `<home>/<slug>/` 에 있는 궤적 파일마다 요청 범위의 어느 항목이 다른지, 또는 `요청 범위` 줄이 없다는 것이 있다.
 - 판정이 `그대로 씀` 이나 `이어 씀` 이면 지난 궤적의 마지막 읽은 기간 끝을 `--after` 에 준 출력의 `# read` 줄이 log 폴더마다 있고, 그 출력에 나온 session 마다 요청 범위에 드는지와 까닭이 있다. `그대로 씀` 이면 요청 범위에 드는 session 이 하나도 없다.

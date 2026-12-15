@@ -14,17 +14,11 @@ TRACE_TABLE_HEADING = "## 궤적 표"
 NUMBERED_ROW = re.compile(r"^\|\s*(\d+)\s*\|")
 ELISION = "…"
 LINE_BREAK_AS_PRINTED = " / "
-SAID_FILE_NAME = "said.jsonl"
-TRANSCRIPT_TAIL_BYTES = 400_000
-ANSWER_TAIL_CHARACTERS = 1500
+STORE_FOLDER = "turns"
 BARE_COMMAND = re.compile(r"^/[\w:-]+$")
 INTERRUPTION_MARK = "[Request interrupted by user"
-OPENINGS_THE_HARNESS_WRITES = (
-    "<task-notification>",
-    "Another Claude session sent a message",
-    INTERRUPTION_MARK,
-    "[SYSTEM NOTIFICATION",
-)
+SAID, ANSWERED, SKILL_LOADED, SKILL_CALLED = "U", "A", "S", "O"
+STORE_HOLDING_THE_TURN = "kept_in"
 
 
 def local_time(timestamp):
@@ -83,14 +77,19 @@ def as_assistant_turn(record):
     return message_text(record.get("message", {}).get("content")).strip() or None
 
 
-def timestamped_records(path):
-    for line in open(path, encoding="utf-8"):
+def records_with_a_time(lines):
+    for line in lines:
         try:
             record = json.loads(line)
         except json.JSONDecodeError:
             continue
-        if record.get("timestamp"):
+        if isinstance(record, dict) and record.get("timestamp"):
             yield record
+
+
+def timestamped_records(path):
+    with open(path, encoding="utf-8") as log:
+        yield from records_with_a_time(log)
 
 
 def skills_the_agent_opened(record):
@@ -99,11 +98,12 @@ def skills_the_agent_opened(record):
     content = record.get("message", {}).get("content")
     if not isinstance(content, list):
         return []
-    return [
+    opened = [
         part.get("input", {}).get("skill", "?")
         for part in content
         if isinstance(part, dict) and part.get("type") == "tool_use" and part.get("name") == "Skill"
     ]
+    return list(dict.fromkeys(opened))
 
 
 def command_the_user_typed(record):
@@ -111,25 +111,132 @@ def command_the_user_typed(record):
     return text.split()[0] if text and text.startswith("/") else None
 
 
-def skills_loaded(path):
-    loaded = []
-    typed = None
-    for record in timestamped_records(path):
+def skill_whose_body_was_loaded(record):
+    if record.get("type") != "user":
+        return None
+    text = message_text(record.get("message", {}).get("content")).strip()
+    if not text.startswith(SKILL_BODY_PREFIX):
+        return None
+    return os.path.basename(text.splitlines()[0][len(SKILL_BODY_PREFIX):].strip().rstrip("/"))
+
+
+def opened_by(typed, skill):
+    return "user" if typed and typed.lstrip("/").split(":")[-1] == skill else "agent"
+
+
+def entries_in(records, typed=None, records_already_read=None, kept_by_another_store=None):
+    already_read = set() if records_already_read is None else records_already_read
+    entries = []
+    for record in records:
         if record.get("isSidechain"):
             continue
+        found = []
+        said = as_user_turn(record) or as_word_sent_while_the_agent_worked(record)
+        answered = None if said else as_assistant_turn(record)
+        if said:
+            found.append({"role": SAID, "text": said})
+        if answered:
+            found.append({"role": ANSWERED, "text": answered})
+        found += [{"role": SKILL_CALLED, "text": skill} for skill in skills_the_agent_opened(record)]
+        loaded = skill_whose_body_was_loaded(record)
+        if loaded:
+            found.append({"role": SKILL_LOADED, "text": loaded, "opener": opened_by(typed, loaded)})
         if record.get("type") == "assistant":
             typed = None
+        elif record.get("type") == "user" and not loaded:
+            typed = command_the_user_typed(record) or typed
+        uuid = record.get("uuid") or ""
+        if not found:
             continue
-        if record.get("type") != "user":
+        if uuid:
+            if uuid in already_read:
+                continue
+            already_read.add(uuid)
+        if kept_by_another_store and uuid in kept_by_another_store:
+            entries.append({"at": record["timestamp"], "uuid": uuid, STORE_HOLDING_THE_TURN: kept_by_another_store[uuid]})
             continue
-        text = message_text(record.get("message", {}).get("content")).strip()
-        if text.startswith(SKILL_BODY_PREFIX):
-            name = os.path.basename(text.splitlines()[0][len(SKILL_BODY_PREFIX):].strip().rstrip("/"))
-            opener = "user" if typed and typed.lstrip("/").split(":")[-1] == name else "agent"
-            loaded.append((local_time(record["timestamp"]), opener, name))
+        entries += [{"at": record["timestamp"], "uuid": uuid, **entry} for entry in found]
+    return entries, typed
+
+
+def notes_home():
+    return os.environ.get("RETRACE_HOME") or os.path.join(os.path.expanduser("~"), "retrace-notes")
+
+
+def points_to_another_store(line):
+    return STORE_HOLDING_THE_TURN in line
+
+
+def readable(line):
+    if not isinstance(line, dict) or not isinstance(line.get("uuid"), str):
+        return False
+    try:
+        local_time(line["at"])
+    except (KeyError, AttributeError, TypeError, ValueError):
+        return False
+    if points_to_another_store(line):
+        return isinstance(line[STORE_HOLDING_THE_TURN], str)
+    if line.get("role") not in (SAID, ANSWERED, SKILL_LOADED, SKILL_CALLED) or not isinstance(line.get("text"), str):
+        return False
+    return line["role"] != SKILL_LOADED or isinstance(line.get("opener"), str)
+
+
+def stored_lines(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as stored:
+            written = list(stored)
+    except OSError:
+        return []
+    lines = []
+    for text in written:
+        try:
+            line = json.loads(text)
+        except ValueError:
             continue
-        typed = command_the_user_typed(record) or typed
-    return loaded
+        if readable(line):
+            lines.append(line)
+    return lines
+
+
+def turns_by_uuid(path):
+    by_uuid = {}
+    for line in stored_lines(path):
+        if not points_to_another_store(line):
+            by_uuid.setdefault(line["uuid"], []).append(line)
+    return by_uuid
+
+
+def stored_entries(path):
+    store_root = os.path.dirname(os.path.dirname(os.path.abspath(path)))
+    other_stores = {}
+    entries = []
+    for line in stored_lines(path):
+        if not points_to_another_store(line):
+            entries.append(line)
+            continue
+        name = line[STORE_HOLDING_THE_TURN]
+        if name not in other_stores:
+            other_stores[name] = turns_by_uuid(os.path.join(store_root, name))
+        entries += other_stores[name].get(line["uuid"], [])
+    return entries
+
+
+def session_entries(directory):
+    by_session = {}
+    for path in glob.glob(os.path.join(directory, "*.jsonl")):
+        by_session[os.path.basename(path)[:-len(".jsonl")]], _ = entries_in(timestamped_records(path))
+    crawled = os.path.join(notes_home(), STORE_FOLDER, os.path.basename(os.path.normpath(directory)), "*.jsonl")
+    for path in glob.glob(crawled):
+        by_session.setdefault(os.path.basename(path)[:-len(".jsonl")], stored_entries(path))
+    return by_session
+
+
+def turns_of(entries):
+    return [(entry["role"], local_time(entry["at"]), entry["text"]) for entry in entries if entry["role"] in (SAID, ANSWERED)]
+
+
+def skills_loaded_in(entries):
+    return [(local_time(entry["at"]), entry["opener"], entry["text"]) for entry in entries if entry["role"] == SKILL_LOADED]
 
 
 def skill_loaded_last_before(moment, loaded):
@@ -140,118 +247,17 @@ def skill_loaded_last_before(moment, loaded):
     return f"{name} ({opener} opened {stamp(opened)})"
 
 
-def read_session(path):
-    turns = []
-    for record in timestamped_records(path):
-        timestamp = record["timestamp"]
-        user_text = as_user_turn(record) or as_word_sent_while_the_agent_worked(record)
-        if user_text:
-            turns.append(("U", local_time(timestamp), user_text))
-            continue
-        assistant_text = as_assistant_turn(record)
-        if assistant_text:
-            turns.append(("A", local_time(timestamp), assistant_text))
-    return turns
-
-
 def sessions(directory):
     found = []
-    for path in glob.glob(os.path.join(directory, "*.jsonl")):
-        turns = read_session(path)
+    for session, entries in session_entries(directory).items():
+        turns = turns_of(entries)
         if turns:
-            found.append((turns[0][1], os.path.basename(path)[:8], turns))
-    return sorted(found + sessions_whose_log_is_gone(directory))
+            found.append((turns[0][1], session[:8], turns))
+    return sorted(found)
 
 
-def said_file():
-    home = os.environ.get("RETRACE_HOME") or os.path.join(os.path.expanduser("~"), "retrace-notes")
-    return os.path.join(home, SAID_FILE_NAME)
-
-
-def last_answer_in(transcript_path):
-    try:
-        with open(transcript_path, "rb") as transcript:
-            transcript.seek(0, os.SEEK_END)
-            transcript.seek(max(0, transcript.tell() - TRANSCRIPT_TAIL_BYTES))
-            lines = transcript.read().decode("utf-8", errors="ignore").splitlines()
-    except OSError:
-        return ""
-    for line in reversed(lines):
-        try:
-            answer = as_assistant_turn(json.loads(line))
-        except (json.JSONDecodeError, AttributeError):
-            continue
-        if answer:
-            return answer[-ANSWER_TAIL_CHARACTERS:]
-    return ""
-
-
-def record_what_the_user_said(hook_input, moment):
-    said = (hook_input.get("prompt") or "").strip()
-    if not said or BARE_COMMAND.match(said) or said.startswith(OPENINGS_THE_HARNESS_WRITES):
-        return None
-    transcript_path = hook_input.get("transcript_path") or ""
-    entry = {
-        "time": moment.isoformat(timespec="seconds"),
-        "session": hook_input.get("session_id") or "",
-        "cwd": hook_input.get("cwd") or "",
-        "log_folder": os.path.basename(os.path.dirname(transcript_path)),
-        "said": said,
-        "before": last_answer_in(transcript_path),
-    }
-    path = said_file()
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "a", encoding="utf-8") as record_file:
-        record_file.write(json.dumps(entry, ensure_ascii=False) + "\n")
-    return entry
-
-
-def record_from_hook():
-    try:
-        record_what_the_user_said(json.load(sys.stdin), datetime.now().astimezone().replace(microsecond=0))
-    except Exception as problem:
-        print(f"retrace record skipped: {problem}", file=sys.stderr)
-
-
-def recorded_entries():
-    try:
-        lines = open(said_file(), encoding="utf-8").read().splitlines()
-    except OSError:
-        return []
-    entries = []
-    for line in lines:
-        try:
-            entry = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if isinstance(entry, dict):
-            entries.append(entry)
-    return entries
-
-
-def moment_recorded(entry):
-    try:
-        return datetime.fromisoformat(entry["time"]).astimezone()
-    except (KeyError, TypeError, ValueError):
-        return None
-
-
-def sessions_whose_log_is_gone(directory):
-    by_session = {}
-    for entry in recorded_entries():
-        session = entry.get("session") or ""
-        if entry.get("log_folder") != os.path.basename(os.path.normpath(directory)) or not session:
-            continue
-        if os.path.exists(os.path.join(directory, session + ".jsonl")):
-            continue
-        moment = moment_recorded(entry)
-        if moment is None or not entry.get("said"):
-            continue
-        turns = by_session.setdefault(session, [])
-        if entry.get("before"):
-            turns.append(("A", moment, entry["before"]))
-        turns.append(("U", moment, entry["said"]))
-    return sorted((turns[0][1], session[:8], turns) for session, turns in by_session.items())
+def skills_loaded_by_session(directory):
+    return {session[:8]: skills_loaded_in(entries) for session, entries in session_entries(directory).items()}
 
 
 def stamp(moment):
@@ -296,7 +302,7 @@ def print_user_turns(directory, width, after, answer_width):
     zone = found[0][0].strftime("%Z") if found else ""
     listed = with_user_turns(found, after)
     answers = {session_id: answer_each_user_turn_followed(turns) for _, session_id, turns in found}
-    loaded = {os.path.basename(path)[:8]: skills_loaded(path) for path in glob.glob(os.path.join(directory, "*.jsonl"))}
+    loaded = skills_loaded_by_session(directory)
     print(f"# times in {zone}")
     print(read_span(listed))
     for started, session_id, users in listed:
@@ -322,17 +328,15 @@ def print_around(directory, session_id, pattern, before, after, width):
 
 def skill_openings(directory, after):
     openings = []
-    for path in glob.glob(os.path.join(directory, "*.jsonl")):
-        session_id = os.path.basename(path)[:8]
-        for record in timestamped_records(path):
-            moment = local_time(record["timestamp"])
+    for session, entries in session_entries(directory).items():
+        for entry in entries:
+            moment = local_time(entry["at"])
             if after is not None and moment <= after:
                 continue
-            command = command_the_user_typed(record)
-            if command:
-                openings.append((moment, session_id, "user", command))
-            for skill in skills_the_agent_opened(record):
-                openings.append((moment, session_id, "agent", skill))
+            if entry["role"] == SAID and entry["text"].startswith("/"):
+                openings.append((moment, session[:8], "user", entry["text"].split()[0]))
+            elif entry["role"] == SKILL_CALLED:
+                openings.append((moment, session[:8], "agent", entry["text"]))
     return sorted(openings)
 
 
@@ -411,14 +415,11 @@ def main():
     skills = sub.add_parser("skills", help="every skill the agent opened and every slash command the user typed")
     skills.add_argument("directory")
     skills.add_argument("--after", type=moment_argument, metavar="'YYYY-MM-DD HH:MM:SS'")
-    sub.add_parser("record", help="UserPromptSubmit hook: append what the user just said to the record file")
     quotes = sub.add_parser("quotes", help="quoted words in the trace table that no user turn in the logs contains")
     quotes.add_argument("trace")
     quotes.add_argument("directories", nargs="+")
     args = parser.parse_args()
-    if args.command == "record":
-        record_from_hook()
-    elif args.command == "users":
+    if args.command == "users":
         print_user_turns(args.directory, args.width, args.after, args.answers)
     elif args.command == "skills":
         print_skill_openings(args.directory, args.after)
