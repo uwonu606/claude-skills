@@ -9,27 +9,25 @@
 | branch | 문서가 다루는 서로 다른 경우 | `agent-docs` |
 | branch | 원문의 종류마다 달라지는 경우 | `learn` |
 | 가짜 부분 | 시안에서 실제 부분 대신 둔 부분 | `build`, `sketch` |
-| 걸음 | 한 번에 만들고 확인하거나 보일 수 있는 크기의 일 하나 | `build`, `chart`, `implement`, `routes` |
+| 걸음 | 한 번에 만들고 확인하거나 보일 수 있는 크기의 일 하나 | `build`, `chart`, `routes` |
 | 걸음 | 설명을 한 번 내놓고 멈추는 단위 | `learn` |
 | 견줄 기준 | 사용자가 하려는 일에 비추어 선택지를 견주는 기준 | `routes`, `sketch` |
 | 그림 | 글을 다 읽은 사람이 자기 말로 다시 말할 수 있는 것 | `co-write` |
 | 그림 | 칸과 선으로 그린 표현 | `map` |
 | 기록 | 일어난 일을 차례로 덧붙이는 `CHART-LOG.md` | `chart` |
 | 기록 | HTML 파일 맨 위의 주석 | `map` |
-| 맡는 skill | 그 걸음을 하는 skill | `chart`, `implement` |
-| 메인 | subagent 를 띄우는 agent | `dig`, `isolated-tdd` |
+| 메인 | subagent 를 띄우는 agent | `chart`, `dig` |
 | 바탕 그림 | 뒤의 카드가 기대는 전체를 한 번 놓은 그림 | `learn`, `map` |
 | 부분 | 그림 내용을 이루는 덩어리 | `co-write` |
 | 부분 | 내보낼 대상을 나눈 덩어리 | `preflight` |
 | 뼈대 | 글의 순서를 적은 것 | `co-write` |
 | 뼈대 | 그림에서 글자를 가려도 남는 것 | `map` |
 | 시험 | 돌려서 나온 출력으로 통과인지를 판정하는 일 | `agent-docs`, `integrity` |
-| 실패한 줄 | 원인 문서의 고친 결과 표에서 고친 뒤가 실패인 줄 | `implement`, `rootcause` |
+| 실패한 줄 | 원인 문서의 고친 결과 표에서 고친 뒤가 실패인 줄 | `chart`, `rootcause` |
 | 요청의 목적 | 요청자가 이 일의 결과로 하려는 일 | `agent-docs`, `chart`, `dig`, `routes` |
-| 원인 문서 | 틀리게 도는 일 하나의 원인과 고칠 길을 적은 문서 | `build`, `implement` |
+| 원인 문서 | 틀리게 도는 일 하나의 원인과 고칠 길을 적은 문서 | `build`, `chart` |
 | 이유 | 사용자가 주제를 익힌 뒤에 하려는 일 | `learn` |
 | 이유 | 풀이의 이름표. 카드의 일이 왜 그렇게 되는지 | `map` |
-| 임시 선택 | agent 가 사용자의 답 없이 고른 남은 결정의 권고 | `chart`, `implement` |
 | 자리 | 그 사람이 주제를 겪은 입장 | `dig` |
 | 자리 | 안건이 고치는 자동화 시스템의 부분 | `retro` |
 | 조각 | 한 가지를 말하는 문단·표·목록 하나 | `agent-docs` |
@@ -44,9 +42,8 @@
 | 차례 | 부품을 여는 순서 | `learn` |
 | 최저 기준 | 작업이 끝났을 때 참이어야 하는 것 | `agent-docs` |
 | 최저 기준 | 될지 알 수 없는 할 일의 확인에 적는 값 | `chart` |
-| 판정 문서 | 내보낼 대상의 부분마다 판정을 적은 `PREFLIGHT-<이름>.md` | `implement`, `preflight` |
-| 할 일 | 지도의 범위 표에 적힌 한 줄 | `chart`, `implement` |
-| 확인 | 됐는지 판정하는 명령이나 볼 것 | `build`, `chart`, `implement`, `preflight` |
+| 판정 문서 | 내보낼 대상의 부분마다 판정을 적은 `PREFLIGHT-<이름>.md` | `chart`, `preflight` |
+| 확인 | 됐는지 판정하는 명령이나 볼 것 | `build`, `chart`, `preflight` |
 
 ## 알고 둔 겹침
 

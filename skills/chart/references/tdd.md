@@ -1,14 +1,10 @@
----
-name: isolated-tdd
-description: 기능 하나를 설계·테스트·구현·품질 agent 넷으로 나눠 test-first 로 만든다. 구현 agent 는 acceptance test 를 보지 못하고, 실패한 결과만 규칙 문장으로 건네받는다.
-disable-model-invocation: true
----
-
 # 나눠서 하는 TDD
+
+`SKILL.md` 의 요청이 TDD 일 때와, `SKILL.md` 5단계가 구현 계획의 걸음을 `TDD` 에 맡길 때 읽는다. 이 글의 단계 번호는 이 글 안에서만 쓴다.
 
 spec 이 있는 기능 하나를 subagent 넷(설계, 테스트, 구현, 품질)에게 나눠 맡겨 test-first 로 만든다. 넷은 서로가 쓴 것 가운데 정해진 것만 받는다. 구현이 acceptance test 를 보면 테스트에 맞춘 코드가, 테스트 쪽이 구현을 보면 구현에 맞춘 테스트가 나올 수 있어서다. 끝나면 저장소에 구현, unit test, acceptance test 가 남고, 사용자는 단계마다의 판정을 보고로 받는다.
 
-spec 은 사용자가 준 글이나 파일이거나, 다른 skill 이 넘긴 걸음 파일이다. 걸음 파일은 구현 계획에서 걸음 하나의 규칙, 예, 접점, 확인, 만들지 않는 범위를 적은 파일이다.
+spec 은 사용자가 준 글이나 파일이거나, 구현 계획의 걸음 파일이다. 걸음 파일의 모양은 [`plan.md`](plan.md) 가 정하고, 걸음 하나의 규칙, 예, 접점, 확인, 만들지 않는 범위가 들어 있다.
 
 ## 전체 그림
 
@@ -28,10 +24,10 @@ spec 은 사용자가 준 글이나 파일이거나, 다른 skill 이 넘긴 걸
 
 | agent | 받는 자료 | 돌려주는 자료 | 열지 않는 자료 | 역할 파일 |
 |---|---|---|---|---|
-| 설계 | spec, 사용자의 답, `gap-question-N`, `dispute-N` | `design.md`, `review.md`, `ruling-N.md` | 구현 코드 | [`references/design-agent.md`](references/design-agent.md) |
-| 테스트 | spec, `design.md`, `results-N`, `review.md`, `gaps-N`, `ruling-N` | `<work>/acceptance/`, `coverage.md`, `feedback-N.md`, `dispute-N.md`, `gap-question-N.md` | 구현 코드 | [`references/test-agent.md`](references/test-agent.md) |
-| 구현 | spec, `design.md`, `feedback-N`, `ruling-N`, `survivors-N`, `quality-N` | 저장소의 구현과 unit test, `cycles.md`, `dispute-N.md`, `gaps-N.md`, `quality-reply-N.md` | `<work>/acceptance/` | [`references/impl-agent.md`](references/impl-agent.md) |
-| 품질 | `design.md`, 구현 코드, 저장소의 코드 기준, 복잡도 측정값, `quality-reply-N` | `quality-N.md` | 테스트 코드 | [`references/quality-agent.md`](references/quality-agent.md) |
+| 설계 | spec, 사용자의 답, `gap-question-N`, `dispute-N` | `design.md`, `review.md`, `ruling-N.md` | 구현 코드 | [`tdd/design-agent.md`](tdd/design-agent.md) |
+| 테스트 | spec, `design.md`, `results-N`, `review.md`, `gaps-N`, `ruling-N` | `<work>/acceptance/`, `coverage.md`, `feedback-N.md`, `dispute-N.md`, `gap-question-N.md` | 구현 코드 | [`tdd/test-agent.md`](tdd/test-agent.md) |
+| 구현 | spec, `design.md`, `feedback-N`, `ruling-N`, `survivors-N`, `quality-N` | 저장소의 구현과 unit test, `cycles.md`, `dispute-N.md`, `gaps-N.md`, `quality-reply-N.md` | `<work>/acceptance/` | [`tdd/impl-agent.md`](tdd/impl-agent.md) |
+| 품질 | `design.md`, 구현 코드, 저장소의 코드 기준, 복잡도 측정값, `quality-reply-N` | `quality-N.md` | 테스트 코드 | [`tdd/quality-agent.md`](tdd/quality-agent.md) |
 
 단계마다 하는 일과 남는 것은 아래와 같다.
 
@@ -53,13 +49,7 @@ spec 은 사용자가 준 글이나 파일이거나, 다른 skill 이 넘긴 걸
 | `걸음 파일` | 걸음 파일의 경로. spec 으로 쓴다 | 없다 |
 | `작업 폴더` | 구현과 테스트를 둘 저장소 | 지금 작업 폴더 |
 
-요청자가 skill 이면 시작할 때 [`references/requested.md`](references/requested.md) 를 읽는다. 다른 skill 의 글이 이 글을 읽고 따르라고 하면서 요청 항목을 준 때가 그렇다. 사용자가 걸음 파일을 직접 주며 불렀으면 요청자는 사용자다. 아래 단계가 사용자에게 묻거나 가져가라고 한 자리마다 대신 하는 일과, 7단계의 보고 대신 내는 응답의 모양이 거기에 있다.
-
-## 의존
-
-| 의존 skill | 쓰는 대상 | 요구하는 모양 |
-|---|---|---|
-| `implement` | 글 `references/plan.md` | 걸음 파일의 절 `규칙`, `예`, `접점`, `확인`, `만들지 않는 범위` |
+`SKILL.md` 5단계가 걸음을 맡겼으면 시작할 때 [`tdd/plan-step.md`](tdd/plan-step.md) 를 읽는다. 사용자가 걸음 파일을 직접 주며 불렀으면 읽지 않는다. 아래 단계가 사용자에게 묻거나 가져가라고 한 자리마다 대신 하는 일과, 7단계의 보고 대신 내는 응답의 모양이 거기에 있다.
 
 ## 용어
 
@@ -70,7 +60,7 @@ spec 은 사용자가 준 글이나 파일이거나, 다른 skill 이 넘긴 걸
 | 동작 | 기능이 하는 일 하나. `B<n>` 으로 번호를 붙인다 |
 | 규칙 문장 | 동작의 규칙을, 지켜졌는지 하나씩 따로 판정할 수 있게 나눈 문장. `B<n>.<m>` 으로 번호를 붙이고, 문장마다 입력과 기대 출력이 있는 예를 둔다 |
 | seam | 바깥에서 동작을 관찰하는 공개 경계. 테스트는 확인된 seam 에서만 부른다 |
-| `<스킬>` | 이 `SKILL.md` 가 있는 폴더의 절대 경로 |
+| `<스킬>` | 이 skill 의 `SKILL.md` 가 있는 폴더의 절대 경로 |
 | `<work>` | `${ISOLATED_TDD_HOME:-$HOME/isolated-tdd}/<slug>/` 를 펼친 절대 경로. `<slug>` 는 기능을 가리키는 짧은 이름이다 |
 
 agent 가 테스트와 구현 가운데 어느 쪽이 틀렸는지 다툴 때는 design.md 로 판정한다. 테스트가 성공 신호의 전부가 되면 테스트에 맞춘 코드가 나오기 때문이다.
@@ -79,21 +69,21 @@ agent 가 테스트와 구현 가운데 어느 쪽이 틀렸는지 다툴 때는
 
 | 파일 | 경로 | 모양을 정한 글 |
 |---|---|---|
-| design.md | `<work>/design.md` | `references/design-agent.md` 의 "design.md 를 쓸 때" |
-| acceptance test | `<work>/acceptance/`. 7단계에서 저장소의 테스트를 두는 곳으로 옮긴다 | `references/test-agent.md` 의 "acceptance test 기준" |
-| `coverage.md` | `<work>/coverage.md` | `references/test-agent.md` |
-| `review.md` | `<work>/review.md` | `references/design-agent.md` 의 "acceptance test 를 판정할 때" |
-| 구현과 unit test | 저장소 | `references/impl-agent.md` 의 "안쪽 loop" |
-| `cycles.md` | `<work>/cycles.md` | `references/impl-agent.md` 의 "안쪽 loop" |
+| design.md | `<work>/design.md` | `tdd/design-agent.md` 의 "design.md 를 쓸 때" |
+| acceptance test | `<work>/acceptance/`. 7단계에서 저장소의 테스트를 두는 곳으로 옮긴다 | `tdd/test-agent.md` 의 "acceptance test 기준" |
+| `coverage.md` | `<work>/coverage.md` | `tdd/test-agent.md` |
+| `review.md` | `<work>/review.md` | `tdd/design-agent.md` 의 "acceptance test 를 판정할 때" |
+| 구현과 unit test | 저장소 | `tdd/impl-agent.md` 의 "안쪽 loop" |
+| `cycles.md` | `<work>/cycles.md` | `tdd/impl-agent.md` 의 "안쪽 loop" |
 | `results-N.txt` | `<work>/results-N.txt` | acceptance test 를 돌린 출력 |
-| `feedback-N.md` | `<work>/feedback-N.md` | `references/test-agent.md` 의 "실패를 받았을 때" |
-| `ruling-N.md` | `<work>/ruling-N.md` | `references/design-agent.md` 의 "이의를 받았을 때" |
+| `feedback-N.md` | `<work>/feedback-N.md` | `tdd/test-agent.md` 의 "실패를 받았을 때" |
+| `ruling-N.md` | `<work>/ruling-N.md` | `tdd/design-agent.md` 의 "이의를 받았을 때" |
 | `survivors-N.txt` | `<work>/survivors-N.txt` | mutation 검사 도구가 낸 살아남은 버그의 목록 |
-| `gaps-N.md` | `<work>/gaps-N.md` | `references/impl-agent.md` 의 "survivors-N.txt 를 받았을 때" |
-| `quality-N.md` | `<work>/quality-N.md` | `references/quality-agent.md` 의 "quality-N.md" |
-| `quality-reply-N.md` | `<work>/quality-reply-N.md` | `references/impl-agent.md` 의 "quality-N.md 를 받았을 때" |
-| `dispute-N.md` | `<work>/dispute-N.md` | `references/test-agent.md` 의 "실패를 받았을 때", `references/impl-agent.md` 의 "feedback-N.md 를 받았을 때" |
-| `gap-question-N.md` | `<work>/gap-question-N.md` | `references/test-agent.md` 의 "gaps-N.md 를 받았을 때" |
+| `gaps-N.md` | `<work>/gaps-N.md` | `tdd/impl-agent.md` 의 "survivors-N.txt 를 받았을 때" |
+| `quality-N.md` | `<work>/quality-N.md` | `tdd/quality-agent.md` 의 "quality-N.md" |
+| `quality-reply-N.md` | `<work>/quality-reply-N.md` | `tdd/impl-agent.md` 의 "quality-N.md 를 받았을 때" |
+| `dispute-N.md` | `<work>/dispute-N.md` | `tdd/test-agent.md` 의 "실패를 받았을 때", `tdd/impl-agent.md` 의 "feedback-N.md 를 받았을 때" |
+| `gap-question-N.md` | `<work>/gap-question-N.md` | `tdd/test-agent.md` 의 "gaps-N.md 를 받았을 때" |
 
 ## 메인이 하는 일
 
@@ -214,6 +204,6 @@ agent 가 테스트와 구현 가운데 어느 쪽이 틀렸는지 다툴 때는
 
 **산출물**: 저장소에 옮긴 acceptance test.
 
-**응답**: 보고. 요청자가 skill 이면 보고 대신 `references/requested.md` 의 모양으로 낸 `한 일`, `결과물`, `agent 의 결정`, `남은 결정`, `남은 걸음`, `실패한 확인`, `실수`.
+**응답**: 보고. `SKILL.md` 5단계가 맡겼으면 보고 대신 `tdd/plan-step.md` 의 모양으로 낸 `한 일`, `결과물`, `agent 의 결정`, `남은 결정`, `남은 걸음`, `실패한 확인`, `실수`.
 
-**완료 기준**: 저장소에서 돌린 테스트가 모두 통과하고, 보고에 1–6단계의 판정이 하나씩 있다. 요청자가 skill 이면 `references/requested.md` 의 완료 기준이 참이다.
+**완료 기준**: 저장소에서 돌린 테스트가 모두 통과하고, 보고에 1–6단계의 판정이 하나씩 있다. `SKILL.md` 5단계가 맡겼으면 `tdd/plan-step.md` 의 완료 기준이 참이다.
