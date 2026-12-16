@@ -5,7 +5,15 @@ description: 작업 하나를 따로 연 branch 와 worktree 에서 하고 main 
 
 # 작업 하나를 branch 에서 하고 main 에 commit 하나로 들인다
 
-작업 하나를 따로 연 worktree 와 branch 에서 하고, 끝나면 main 에 commit 하나로 들인 뒤 그 worktree 와 branch 를 지운다. 지키려는 것은 셋이다. 하는 도중의 변경은 main 에서 보이지 않는다. 작업 하나는 main 의 log 에 commit 하나로 남는다. 그 commit 의 본문에 왜 했는지, 하지 않은 것, 확인하지 못한 것이 남는다. 지우는 일이 commit 하지 않은 변경과 겨루면 변경을 남기는 쪽을 먼저 지킨다.
+작업 하나를 main 의 끝에 commit 하나로 들이고, 사용자는 main 의 log 에서 그 작업을 한 줄로 보고 그 commit 의 본문에서 왜 했는지, 하지 않은 것, 확인하지 못한 것을 읽는다. 작업은 main 의 끝에서 따로 연 worktree 와 branch 에서 해서 도중의 변경이 main 에서 보이지 않게 하고, 들인 뒤 그 worktree 와 branch 를 지운다. 지우는 일이 commit 하지 않은 변경과 겨루면 변경을 남기는 쪽을 먼저 지킨다.
+
+작업을 main 에 들였을 때 아래 셋이 참이어야 한다. 이 셋이 최저 기준이고, script 의 출력과 `git log` 로 판정한다.
+
+- 작업한 worktree 와 branch 가 남지 않았다: `land` 의 출력에 `지움 worktree <경로>, branch <이름>` 줄이 있거나, 들였지만 지우지 못한 것과 그 이유를 말하는 `들였다. 지우지 못했다:` 줄이 있다.
+- 작업 하나가 commit 하나다: `land` 의 출력에 `main <hash> <제목>` 줄이 있고, 그 제목이 2단계 `commit` 의 출력에 나온 제목이다.
+- 본문이 diff 에 없는 것을 말한다: branch 의 commit 본문(`git log -1 --format=%b <이름>`)에 왜 했는지가 있고, 하지 않기로 한 것과 확인하지 못한 것이 이 작업에 있었으면 그것도 있다.
+
+셋이 참이면 작업을 끝낸다. 더 고칠 것이 보이면 응답에 적고, 사용자가 시킬 때 고친다. 그때의 개선 방향은 main 에 들인 commit 을 고쳐 쓰는 쪽이 아니라 새 작업 하나로 여는 쪽이다.
 
 ## 전체 그림
 
@@ -22,9 +30,9 @@ description: 작업 하나를 따로 연 branch 와 worktree 에서 하고 main 
 |---|---|---|
 | 1. 연다 | main 의 끝에서 worktree 와 branch 를 연다 | 산출물: worktree 와 branch |
 | 2. commit 하나로 모은다 | branch 의 변경을 모두 메시지 하나가 붙은 commit 하나로 만든다 | 산출물: branch 의 commit 하나 |
-| 3. main 에 들이고 지운다 | 그 commit 을 main 의 끝에 붙이고 worktree 와 branch 를 지운다 | 산출물: main 의 commit. 응답: 들인 것과 지운 것 |
+| 3. main 에 들이고 지운다 | 최저 기준으로 판정하며 그 commit 을 main 의 끝에 붙이고 worktree 와 branch 를 지운다 | 메모: 최저 기준의 판정. 산출물: main 의 commit. 응답: 들인 것과 지운 것 |
 
-git 명령은 script 가 돌린다. `<스킬>`은 이 `SKILL.md` 가 있는 폴더의 절대 경로이고, `<이름>`은 1단계에서 지은 branch 의 이름이다. 어느 폴더에서 불러도 된다.
+git 명령은 script 가 돌린다. `<스킬>`은 이 `SKILL.md` 가 있는 폴더의 절대 경로이고, `<이름>`은 1단계에서 지은 branch 의 이름이다. 저장소 안의 어느 폴더에서 불러도 된다.
 
 ```bash
 python3 <스킬>/scripts/topic.py open <이름>
@@ -36,7 +44,7 @@ MESSAGE
 python3 <스킬>/scripts/topic.py land <이름>
 ```
 
-script 가 `거절:` 로 시작하는 줄을 내면 main 과 branch 의 commit 은 그대로다. 그 줄이 말한 것을 푼 뒤 다시 부른다.
+script 가 `거절:` 로 시작하는 줄을 내면 main 과 branch 의 commit 은 바뀌지 않았다.
 
 ## 여는 저장소
 
@@ -63,9 +71,7 @@ script 가 `거절:` 로 시작하는 줄을 내면 main 과 branch 의 commit �
 
 **의도**: 작업이 내놓을 것을 부르는 이름의 worktree 와 branch 가 main 의 끝에서 열렸고, 이 작업의 변경은 그 worktree 안에서만 만들어진다.
 
-이름은 작업이 내놓을 것을 부르는 kebab-case 명사구 하나다(`login-rate-limit`). 지금 받은 작업 설명에서 뽑는다.
-
-`open` 의 출력에 worktree 의 경로가 나온다. 이 작업의 파일은 그 경로 아래에서 고친다. 출력에 `알림:` 줄이 있으면 origin/main 에 local main 에 없는 commit 이 있는 것이다. 사용자에게 알리고 작업은 이어 간다.
+이름은 kebab-case 명사구 하나다(`login-rate-limit`). `open` 의 출력에 `알림:` 줄이 있으면 사용자에게 알리고 작업은 이어 간다.
 
 **산출물**: `.claude/worktrees/<이름>` 의 worktree 와 `<이름>` branch.
 
@@ -75,11 +81,9 @@ script 가 `거절:` 로 시작하는 줄을 내면 main 과 branch 의 commit �
 
 **의도**: branch 가 main 보다 commit 하나만큼 앞서 있고, 이 작업의 변경이 모두 그 commit 에 들어 있으며, 그 메시지가 왜 했는지, 하지 않은 것, 확인하지 못한 것을 말한다.
 
-사용자가 commit 이나 합치기를 시켰을 때 한다.
+사용자가 commit 이나 합치기를 시켰을 때 한다. 고친 영역이 여럿이거나 파일이 많아도 나누지 않고, 이유가 여럿이면 본문에 이유마다 적는다.
 
-작업 하나가 commit 하나다. 고친 영역이 여럿이거나 파일이 많아도 나누지 않는다. 이유가 여럿이면 본문에 이유마다 적는다.
-
-[`references/messages.md`](references/messages.md) 를 읽고 메시지를 쓴 뒤 `commit` 에 stdin 으로 준다. `commit` 은 worktree 의 commit 하지 않은 변경과 branch 에 이미 있던 commit 을 모두 commit 하나로 모은다. 메시지가 그 글의 규칙 가운데 기계가 가릴 수 있는 다섯(제목의 모양, 제목의 폭, 제목 끝의 마침표, 제목 다음의 빈 줄, 본문이 있는지)을 어기면 거절한다. 그 뒤에 더 고쳤으면 메시지를 고쳐 다시 부른다. commit 은 다시 하나로 모인다.
+[`references/messages.md`](references/messages.md) 를 읽고 메시지를 쓴 뒤 `commit` 에 stdin 으로 준다. `commit` 은 worktree 의 commit 하지 않은 변경과 branch 에 이미 있던 commit 을 모두 commit 하나로 모으므로, 그 뒤에 더 고쳤으면 메시지를 고쳐 다시 부른다.
 
 **산출물**: `<이름>` branch 의 commit 하나.
 
@@ -91,18 +95,24 @@ script 가 `거절:` 로 시작하는 줄을 내면 main 과 branch 의 commit �
 
 사용자가 합치기를 시켰을 때 한다. 들인 뒤에 지우는 것은 따로 묻지 않는다. push 는 사용자가 시킬 때 한다.
 
+`land` 를 부르기 전에 셋째 최저 기준을 판정한다. 넘지 못하면 2단계로 돌아가 메시지를 고쳐 `commit` 을 다시 부른다. 다시 판정해도 넘지 못하면 들이지 않고 멈추고, 본 본문과 빠진 것을 응답에 적는다.
+
 `land` 를 부르고, 출력의 첫 줄로 다음 일을 정한다.
 
 | 출력의 첫 줄 | 뜻 | 하는 일 |
 |---|---|---|
-| `main <hash> <제목>` | main 에 들였다. 다음 줄이 `지움` 이면 worktree 와 branch 도 지웠고, `들였다. 지우지 못했다:` 이면 그 줄이 말한 이유로 지우지 못했다 | 응답을 낸다 |
-| `옮겨 붙임:` | 그사이 다른 작업이 main 에 들어와서, commit 을 새 main 의 끝으로 옮겼다. 아직 들이지 않았다 | worktree 의 파일은 두 변경이 처음 함께 놓인 것이다. 이 작업에서 돌렸던 확인을 worktree 에서 다시 돌린다. 통과하면 `land` 를 다시 부르고, 통과하지 못하면 고친 뒤 2단계부터 한다 |
+| `main <hash> <제목>` | main 에 들였다. 다음 줄이 `지움 worktree <경로>, branch <이름>` 이면 worktree 와 branch 도 지웠고, `들였다. 지우지 못했다:` 이면 그 줄이 말한 이유로 지우지 못했다 | 첫째와 둘째 최저 기준을 판정하고 응답을 낸다 |
+| `옮겨 붙임:` | 그사이 다른 작업이 main 에 들어와서, commit 을 새 main 의 끝으로 옮겼다. 아직 들이지 않았다 | 이 작업에서 돌렸던 확인을 worktree 에서 다시 돌린다. 통과하면 `land` 를 다시 부르고, 통과하지 못하면 고친 뒤 2단계부터 한다 |
 | `충돌:` | 다른 작업이 같은 곳을 고쳐서 옮기다가 멈췄다 | 출력에 나온 파일을 worktree 에서 두 변경의 뜻이 모두 남게 고친다. 그다음 `git add <파일>` 과 `git -c core.editor=true rebase --continue` 를 돌리고, 위 행과 같이 확인을 다시 돌린 뒤 `land` 를 다시 부른다. 두 뜻이 함께 설 수 없으면 사용자에게 묻는다 |
 
 `core.editor=true` 가 없으면 `rebase --continue` 가 메시지를 고칠 편집기를 열고 기다린다.
+
+들인 뒤에 첫째나 둘째 최저 기준을 넘지 못했으면 main 을 되돌리지 않고 멈추고, 넘지 못한 기준과 본 출력을 응답에 적는다. main 에 들인 commit 을 고쳐 쓸지는 사용자가 정한다.
+
+**메모**: 최저 기준마다의 판정.
 
 **산출물**: main 의 끝에 붙은 commit 하나.
 
 **응답**: 들인 commit 의 hash 와 제목, 지운 worktree 와 branch, push 하지 않았다는 것. 옮겨 붙였거나 충돌을 풀었으면 그 사실과 다시 돌린 확인의 이름과 결과를 적고, 다시 돌릴 확인이 없었으면 없었다고 적는다. 지우지 못했으면 그 이유를 적는다.
 
-**완료 기준**: `land` 의 마지막 출력에 `main <hash> <제목>` 줄이 있고 그 제목이 2단계의 제목이다. 응답에 `지움` 줄의 경로와 이름이 있거나 지우지 못한 이유가 있다. `옮겨 붙임:` 이나 `충돌:` 이 나왔으면 다시 돌린 확인의 결과나 돌릴 확인이 없었다는 말이 응답에 있다.
+**완료 기준**: 메모에 최저 기준 셋마다 판정이 있고, 넘지 못해 멈췄으면 그 기준과 본 것이 응답에 있다. 들였으면 응답에 `지움` 줄의 경로와 이름이 있거나 지우지 못한 이유가 있다. `옮겨 붙임:` 이나 `충돌:` 이 나왔으면 다시 돌린 확인의 결과나 돌릴 확인이 없었다는 말이 응답에 있다.
