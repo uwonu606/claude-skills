@@ -19,6 +19,7 @@ design.md 에 네 가지를 적는다.
 
 - 공개 함수의 시그니처를 적는다. spec 이 정한 것은 그대로 옮긴다.
 - spec 이 정하지 않은 이름, 모양, 오류를 알리는 방식은 후보와 권고를 적어 사용자에게 묻는다. 테스트가 모두 이 interface 로 부르므로 뒤에서 바꾸면 테스트를 다시 써야 한다.
+- 테스트가 구현을 어느 폴더에서 찾는지는 interface 에 적지 않는다. 메인이 현재 폴더와 `PYTHONPATH` 로 정한다([`test-agent.md`](test-agent.md) 의 T5).
 
 **seam 후보**
 
@@ -34,7 +35,7 @@ design.md 에 네 가지를 적는다.
 
 ## acceptance test 를 판정할 때 (2·5단계)
 
-- [`test-agent.md`](test-agent.md) 의 T1–T4 로 판정하고, 기대값은 design.md 에서 다시 계산해 본다.
+- [`test-agent.md`](test-agent.md) 의 T1–T5 로 판정하고, 기대값은 design.md 에서 다시 계산해 본다.
 - `review.md` 의 첫 줄은 `PASS` 나 `GAPS` 다.
 - `GAPS` 면 지적마다 기준과 규칙 문장 번호, 고칠 쪽이 테스트인지 design.md 인지를 짚는다.
 - design.md 를 가리킨 지적은 스스로 design.md 를 고친다.

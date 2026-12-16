@@ -1,8 +1,9 @@
-"""usage: mutate.py <impl.py> <test-path> [<test-path> ...]
+"""usage: mutate.py [--root <import 뿌리 폴더>] <impl.py> <test-path> [<test-path> ...]
 
 impl.py 에 버그를 하나씩 넣어 테스트를 돌린다. 테스트가 잡지 못한(살아남은) 버그를 줄 번호와 바뀐 코드로 적는다.
 
-버그를 넣은 사본은 임시 폴더에 impl.py 와 같은 이름으로 두고, 그 폴더를 현재 폴더와 PYTHONPATH 로 해서 테스트를 돌린다.
+--root 폴더(주지 않으면 impl.py 가 있는 폴더)를 통째로 임시 폴더에 복사하고, 그 안의 impl.py 자리에 버그를 넣는다.
+그 임시 폴더를 현재 폴더와 PYTHONPATH 로 해서 테스트를 돌린다. impl.py 가 package 안에 있으면 package 를 담은 폴더를 --root 로 준다.
 테스트가 구현을 다른 경로에서 읽으면 사본을 보지 못해 버그가 모두 살아남는다.
 """
 import ast
@@ -91,12 +92,20 @@ def main():
     if importlib.util.find_spec("pytest") is None:
         print(f"이 python({sys.executable})에 pytest 가 없다. acceptance test 를 돌리는 python 으로 다시 돌린다.")
         sys.exit(3)
-    impl, tests = os.path.abspath(sys.argv[1]), [os.path.abspath(t) for t in sys.argv[2:]]
+    args = sys.argv[1:]
+    root = None
+    if args[:1] == ["--root"]:
+        root, args = os.path.abspath(args[1]), args[2:]
+    impl, tests = os.path.abspath(args[0]), [os.path.abspath(t) for t in args[1:]]
+    root = root or os.path.dirname(impl)
+    if os.path.commonpath([root, impl]) != root:
+        print(f"{impl} 가 --root {root} 안에 없다.")
+        sys.exit(2)
     src = open(impl, encoding="utf-8").read()
     n = len(list(sites(ast.parse(src))))
     work = tempfile.mkdtemp()
-    name = os.path.basename(impl)
-    shutil.copy(impl, os.path.join(work, name))
+    name = os.path.relpath(impl, root)
+    shutil.copytree(root, work, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache"))
     copied = []
     for k, t in enumerate(tests):
         dest = os.path.join(work, f"t{k}")
@@ -108,7 +117,7 @@ def main():
         copied.append(dest)
     tests = copied
     if not run_tests(work, tests):
-        print("원래 구현에서 테스트가 실패한다. 먼저 모두 통과시킨 뒤 돌린다.")
+        print("원래 구현에서 테스트가 실패한다. 먼저 모두 통과시킨 뒤 돌린다. 구현이 package 안에 있으면 package 를 담은 폴더를 --root 로 준다.")
         sys.exit(2)
     survivors = []
     for i in range(n):

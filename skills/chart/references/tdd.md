@@ -144,7 +144,7 @@ agent 가 테스트와 구현 가운데 어느 쪽이 틀렸는지 다툴 때는
 
 **의도**: 구현이 acceptance test 를 모두 통과하고, 그 사이에 테스트 쪽이든 구현 쪽이든 고친 것은 design.md 를 근거로 했다.
 
-1. 메인이 acceptance test 를 저장소 코드를 대상으로 돌려 `results-N.txt` 로 남긴다.
+1. 메인이 acceptance test 를 저장소 코드를 대상으로 돌려 `results-N.txt` 로 남긴다. Python 이면 구현을 import 하는 뿌리 폴더(구현이 package 안에 있으면 그 package 를 담은 폴더)를 현재 폴더와 `PYTHONPATH` 로 두고 돌린다. 테스트는 그 경로를 적지 않는다([`tdd/test-agent.md`](tdd/test-agent.md) 의 T5).
 2. 실패가 있으면 테스트 agent 가 `feedback-N.md` 를 쓰고, 구현 agent 가 고친다.
 3. 고치는 대신 이의를 내는 경우가 둘이다. 테스트 agent 는 design.md 가 틀렸다고 보면, 구현 agent 는 feedback 의 기대값이 틀렸다고 보면, 고치지 않고 `dispute-N.md` 를 쓴다.
 4. 이의는 설계 agent 가 `ruling-N.md` 로 판정하고, 틀렸다고 판정된 쪽이 고친다.
@@ -164,7 +164,7 @@ agent 가 테스트와 구현 가운데 어느 쪽이 틀렸는지 다툴 때는
 
 **의도**: acceptance test 가 구현의 바깥 동작을 붙잡고, 테스트를 더하는 동안에도 테스트 agent 는 구현 코드를 받지 않았다.
 
-1. 메인이 구현에 버그를 하나씩 넣어 acceptance test 가 잡는지 본다. Python 이면 acceptance test 를 돌리는 python 으로 `<스킬>/scripts/mutate.py <구현 파일> <work>/acceptance` 를 돌리고(그 python 에 pytest 가 있어야 한다), 다른 언어면 그 언어의 mutation testing 도구를 쓴다.
+1. 메인이 구현에 버그를 하나씩 넣어 acceptance test 가 잡는지 본다. Python 이면 acceptance test 를 돌리는 python 으로 `<스킬>/scripts/mutate.py --root <import 뿌리 폴더> <구현 파일> <work>/acceptance` 를 돌리고(그 python 에 pytest 가 있어야 한다. import 뿌리 폴더는 4단계에서 `PYTHONPATH` 에 둔 폴더다), 다른 언어면 그 언어의 mutation testing 도구를 쓴다.
 2. 메인이 살아남은 버그를 `survivors-N.txt` 로 구현 agent 에게 넘기고, 구현 agent 가 `gaps-N.md` 를 쓴다.
 3. 메인이 테스트 agent 에게 `gaps-N.md` 만 넘기고, 테스트 agent 가 테스트를 더한다. `survivors-N.txt` 에는 구현 코드가 들어 있으므로 구현 agent 에게만 넘긴다.
 4. 테스트 agent 가 기대값을 design.md 에서 끌어내지 못하면 `gap-question-N.md` 를 쓰고, 설계 agent 가 design.md 를 고친다. 설계 agent 가 사용자에게 물을 것을 돌려주면 메인이 1단계처럼 묻는다.
