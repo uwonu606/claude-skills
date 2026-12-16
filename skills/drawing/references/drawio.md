@@ -1,7 +1,5 @@
 # draw.io 로 그릴 때
 
-`SKILL.md` 1단계에서 형식이 draw.io 로 정해졌을 때 2단계에서 읽는다. 고칠 원본을 그리는 법, 그 원본에서 그림 파일을 뽑는 명령, 완료 기준을 정한다.
-
 **의도**: 사람이 원본을 diagrams.net 에서 열어 글자를 고치고, 상자를 옮기고, 부분마다 색을 바꿀 수 있다. 같은 그림이 그림 파일로도 있다.
 
 ## 원본을 그린다
@@ -41,7 +39,7 @@
 
 ## 그림 파일을 뽑는다
 
-원본을 그리거나 고친 뒤 아래 명령으로 그림 파일을 뽑는다. `<스킬>`은 `SKILL.md` 가 있는 폴더다. 뽑은 SVG 에는 그린 크기(px)와 밝은 바탕색이 적혀 있다.
+원본을 그리거나 고친 뒤 아래 명령으로 그림 파일을 뽑는다. `<스킬>`은 `SKILL.md` 가 있는 폴더다.
 
 ```bash
 uv run --with playwright python <스킬>/scripts/export_svg.py <원본.drawio> <그림 파일.svg>
@@ -50,9 +48,8 @@ uv run --with playwright python <스킬>/scripts/export_svg.py <원본.drawio> <
 이 명령은 chromium 이 있고 `viewer.diagrams.net` 에 network 로 연결돼야 돈다. 뽑지 못했을 때 할 일은 `SKILL.md` 2단계에 있다.
 
 **완료 기준**:
-- 원본이 `.drawio` 하나이고 mxfile XML 로 읽힌다.
-- SVG 조각마다 표에서 "SVG 조각"이라고 적힌 기능(`<clipPath>`·`<mask>`·`mix-blend-mode`)을 쓰는 요소만 담고, 안에 `<text>`가 없다.
-- 모든 edge 의 `source`·`target`이 보이는 vertex cell 이다.
+- 원본이 `.drawio` 하나이고, `SKILL.md` 2단계에서 원본을 `--source` 로 준 `check_file.py` 의 마지막 출력이 "어긋난 항목: 0"이다. 이 script 가 mxfile XML 로 읽히는지, 모든 edge 의 `source`·`target`이 보이는 vertex cell 인지, SVG 조각 안에 `<text>`가 없는지를 잰다.
+- SVG 조각마다 표에서 "SVG 조각"이라고 적힌 기능(`<clipPath>`·`<mask>`·`mix-blend-mode`)을 쓰는 요소만 담는다.
 - 상자에 딸린 아이콘은 상자와 같은 parent 나 group 에 있어 같이 움직인다.
 - 요청이 따로 고치겠다고 한 부분마다 cell·layer 가운데 하나로 나뉘어 있다.
 - 그림 파일이 원본에서 뽑은 것이거나, 뽑지 못한 명령과 오류가 `SKILL.md` 4단계의 응답에 있다.
