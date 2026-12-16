@@ -210,13 +210,32 @@ def report(skills_root, skill):
     return "\n".join(lines), all(verdict.passed for verdict in shown)
 
 
+def dependency_map(skills_root):
+    skills = sorted(skill_md.parent.name for skill_md in skills_root.glob("*/SKILL.md"))
+    uses_by_edge = {}
+    for dependency in all_dependencies(skills_root):
+        edge = (dependency.dependent, dependency.provider)
+        uses = uses_by_edge.setdefault(edge, [])
+        if dependency.uses not in uses:
+            uses.append(dependency.uses)
+    lines = [f"{dependent} → {provider}  {' · '.join(uses)}" for (dependent, provider), uses in sorted(uses_by_edge.items())]
+    connected = {name for edge in uses_by_edge for name in edge}
+    alone = [name for name in skills if name not in connected]
+    lines.append(f"이어지지 않은 skill: {', '.join(alone) if alone else '없음'}")
+    return "\n".join(lines)
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description="skill 의 '## 의존' 표가 요구한 이름이 의존 skill 의 글에 있는지 판정한다")
     parser.add_argument("skills_root", type=Path, help="skill 폴더들이 든 폴더")
     parser.add_argument("skill", nargs="?", help="이 skill 에 걸린 의존만 본다")
+    parser.add_argument("--map", action="store_true", help="판정하지 않고 skill 끼리 이어진 것(배치도)을 한 줄씩 찍는다")
     arguments = parser.parse_args(argv)
     if not arguments.skills_root.is_dir():
         parser.error(f"폴더가 아니다: {arguments.skills_root}")
+    if arguments.map:
+        print(dependency_map(arguments.skills_root))
+        return 0
     if arguments.skill and not (arguments.skills_root / arguments.skill / "SKILL.md").is_file():
         parser.error(f"skill 이 없다: {arguments.skill}")
     text, passed = report(arguments.skills_root, arguments.skill)

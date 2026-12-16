@@ -153,5 +153,23 @@ class DepsTest(unittest.TestCase):
         self.assertIn("chart 이 기대는 것: 0", text)
 
 
+
+class DependencyMapTest(unittest.TestCase):
+    def test_lists_each_edge_once_with_its_uses_and_the_skills_left_alone(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            write_skill(root, "chart", PROVIDER)
+            write_skill(root, "lonely", "# lonely\n")
+            write_skill(
+                root,
+                "build",
+                "# build\n\n## 의존\n\n| 의존 skill | 쓰는 대상 | 요구하는 모양 |\n|---|---|---|\n"
+                "| `chart` | 요청, 응답 | 요청 `걸음` |\n| `chart` | 산출물 `CHART.md` | 칸 `지금 위치` |\n| `chart` | 요청, 응답 | 요청 `걸음` |\n",
+            )
+            self.assertEqual(
+                deps.dependency_map(root),
+                "build → chart  요청, 응답 · 산출물 `CHART.md`\n이어지지 않은 skill: lonely",
+            )
+
 if __name__ == "__main__":
     unittest.main()
