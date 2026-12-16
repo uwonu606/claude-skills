@@ -4,7 +4,7 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "retrace", "scripts"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import report
 
 KINDS_TO_SORT = ("바로잡음", "설명")

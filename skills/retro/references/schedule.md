@@ -6,7 +6,7 @@ scheduler 를 걸거나 뗄 때와, 보관 파일에 말이 쌓이지 않는 까
 
 Claude Code 는 오래된 session log 를 지운다. 남겨 두는 날 수는 `~/.claude/settings.json` 의 `cleanupPeriodDays` 이고, 적혀 있지 않으면 30일이다(Claude Code 의 settings 문서). `scripts/crawl.py` 는 log 가 지워지기 전에 그 안의 말을 보관 파일로 옮겨 둔다. 옮기기만 한다. 그 말이 개입인지 받은 말인지는 `SKILL.md` 의 2단계가 궤적을 세울 때 가른다.
 
-`<스킬>`은 설치된 `retrace` 폴더의 절대 경로다. `<home>`은 `SKILL.md` 의 파일 표에 있다.
+`<스킬>`은 설치된 `retro` 폴더의 절대 경로다. `<home>`은 `SKILL.md` 의 파일 표에 있다.
 
 ## 옮기는 범위
 
