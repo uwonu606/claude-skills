@@ -19,10 +19,11 @@ class Repository:
         self.table = Path(root) / "shared-terms.md"
         self.table.write_text(SHARED, encoding="utf-8")
 
-    def skill(self, name, glossary_rows="", depends_on=()):
+    def skill(self, name, glossary_rows="", depends_on=(), reads_text_of=()):
         skill_dir = self.skills / name
         skill_dir.mkdir(parents=True)
         dependency_rows = "".join(f"| `{provider}` | 요청 | 요청 `걸음` |\n" for provider in depends_on)
+        dependency_rows += "".join(f"| `{provider}` | 글 `SKILL.md` | 절 `낱말` |\n" for provider in reads_text_of)
         (skill_dir / "SKILL.md").write_text(
             f"# {name}\n\n{GLOSSARY}{glossary_rows}\n{DEPENDS_ON}{dependency_rows}", encoding="utf-8"
         )
@@ -71,6 +72,20 @@ class SharedTermsTest(unittest.TestCase):
         self.repository.skill("dig", "| 지도 | 이미 믿는 것 |\n")
         self.repository.classify("| 지도 | 일의 문서 | `chart` |\n| 지도 | 믿는 것 | `dig` |\n")
         self.assertEqual([problem.kind for problem in self.repository.problems()], [terms.CONFLICT])
+
+    def test_a_text_read_by_a_skill_meets_every_skill_that_reader_is_connected_to(self):
+        self.repository.skill("chart", depends_on=["dig"], reads_text_of=["draft-terms"])
+        self.repository.skill("draft-terms", "| 지도 | 일 하나를 적은 문서 |\n")
+        self.repository.skill("dig", "| 지도 | 이미 믿는 것 |\n")
+        self.repository.classify("| 지도 | 일의 문서 | `draft-terms` |\n| 지도 | 믿는 것 | `dig` |\n")
+        self.assertEqual([problem.kind for problem in self.repository.problems()], [terms.CONFLICT])
+
+    def test_a_skill_called_by_request_does_not_meet_the_other_skills_of_its_caller(self):
+        self.repository.skill("chart", depends_on=["dig", "map"])
+        self.repository.skill("map", "| 지도 | 일 하나를 적은 문서 |\n")
+        self.repository.skill("dig", "| 지도 | 이미 믿는 것 |\n")
+        self.repository.classify("| 지도 | 일의 문서 | `map` |\n| 지도 | 믿는 것 | `dig` |\n")
+        self.assertEqual(self.repository.problems(), [])
 
     def test_a_known_overlap_is_not_reported(self):
         self.repository.skill("chart", "| 지도 | 일 하나를 적은 문서 |\n", depends_on=["dig"])

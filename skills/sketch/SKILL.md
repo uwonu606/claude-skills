@@ -45,11 +45,11 @@ description: 사용자가 아직 정하지 않은 것을 시안으로 빠르게 
 | 의존 skill | 쓰는 대상 | 요구하는 모양 |
 |---|---|---|
 | `chart` | 산출물 `CHART.md` | 따옴표 안에 옮긴 `사용자의 말`, 절 `목표`, `결과물` |
-| `chart` | 글 `references/shared.md` | 절 `낱말` |
+| `draft-terms` | 글 `SKILL.md` | 절 `낱말` |
 
 ## 용어
 
-바탕, draft, 시안, 내보낸다, 사용자가 말한 줄의 뜻은 [`../chart/references/shared.md`](../chart/references/shared.md) 에 있다. 이 skill 을 시작할 때 읽는다.
+이 skill 을 시작할 때 `draft-terms` skill 을 먼저 열어 읽는다. 바탕, draft, 시안, 내보낸다, 사용자가 말한 줄의 뜻이 거기 있다.
 
 | 낱말 | 뜻 |
 |---|---|

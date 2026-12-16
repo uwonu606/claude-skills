@@ -14,6 +14,7 @@ GLOSSARY_HEADER = ("낱말", "뜻")
 DEPENDENCY_SECTION = "## 의존"
 SHARED_SECTION = "## 여러 skill 이 정의한 낱말"
 KNOWN_SECTION = "## 알고 둔 겹침"
+TEXT_USE = "글"
 DEFAULT_TABLE = Path(__file__).resolve().parent.parent / "references" / "shared-terms.md"
 BACKTICKED = re.compile(r"`([^`]+)`")
 
@@ -82,12 +83,21 @@ def definitions_in(skills_dir):
 
 
 def connections_in(skills_dir):
-    connected = set()
+    neighbors = defaultdict(set)
+    texts_read = []
     for skill_md in sorted(skills_dir.glob("*/SKILL.md")):
+        reader = skill_md.parent.name
         rows = data_rows(section_lines(skill_md.read_text(encoding="utf-8"), DEPENDENCY_SECTION))
         for cells in rows[1:]:
+            reads_text = len(cells) > 1 and cells[1].startswith(TEXT_USE)
             for provider in BACKTICKED.findall(cells[0]):
-                connected.add(frozenset((skill_md.parent.name, provider)))
+                neighbors[reader].add(provider)
+                neighbors[provider].add(reader)
+                if reads_text:
+                    texts_read.append((reader, provider))
+    connected = {frozenset((skill, neighbor)) for skill, others in neighbors.items() for neighbor in others}
+    for reader, provider in texts_read:
+        connected.update(frozenset((provider, neighbor)) for neighbor in neighbors[reader] if neighbor != provider)
     return connected
 
 

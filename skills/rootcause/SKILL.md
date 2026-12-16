@@ -24,7 +24,7 @@ description: 만든 것이 틀리게 도는 일 하나의 원인을 실험으로
 
 ## 용어
 
-지도, 기록, 바탕, draft 의 뜻은 [`../chart/references/shared.md`](../chart/references/shared.md) 에 있다. 이 skill 을 시작할 때 읽는다.
+이 skill 을 시작할 때 `draft-terms` skill 을 먼저 열어 읽는다. 지도, 기록, 바탕, draft 의 뜻이 거기 있다.
 
 | 낱말 | 뜻 |
 |---|---|
@@ -55,7 +55,7 @@ description: 만든 것이 틀리게 도는 일 하나의 원인을 실험으로
 |---|---|---|
 | `chart` | 산출물 `CHART.md`(지도) | 파일 이름만. 절을 정하지 않고 기대 결과와 실제 결과를 찾는다 |
 | `chart` | 산출물 `CHART-LOG.md`(기록) | 파일 이름만. 원인이 된 것을 누가 만들었는지를 찾는다 |
-| `chart` | 글 `references/shared.md` | 절 `낱말` |
+| `draft-terms` | 글 `SKILL.md` | 절 `낱말` |
 
 ## 파일
 
