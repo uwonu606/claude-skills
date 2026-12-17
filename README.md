@@ -75,7 +75,7 @@ output style 을 켜려면 `~/.claude/settings.json` 에 `"outputStyle": "<name>
 
 | style | 하는 일 |
 |---|---|
-| `scan` | 눌러서 여는 절대 경로, 굵은 글자 묶음 제목, 백틱, 이미 보인 diff, `/no-comments` 로 맡기는 주석 정리를 정한다. `claude-md/CLAUDE.md` 와 함께 쓴다 |
+| `ghostty` | Ghostty 의 classic 화면에서 답이 깨지거나 경로·URL 이 열리지 않는 일을 피하는 모양(절대 경로, 맨 URL, 3열 이하 표, 굵은 글자 묶음 제목, 백틱, U+FE0F 없는 이모지)과 이미 보인 diff, `/no-comments` 로 맡기는 주석 정리를 정한다. Claude Code 2.1.337 을 두고 정했고, 줄마다의 근거는 조사 `ghostty-claude-code-answer-format` 의 `answers.md` 에 있다. `claude-md/CLAUDE.md` 와 함께 쓴다 |
 
 `install.sh` 는 `claude-md/CLAUDE.md` 를 설치하지 않는다. 쓰려면 `~/.claude/CLAUDE.md` 로 복사한다.
 
