@@ -47,4 +47,4 @@
 - 영어 원문을 옮겨 보일 때는 원문 곁에 번역을 붙인다.
 - 견주고 본문에 넣지 않은 대안은 `제외한 대안:` 한 줄에 이름만 적는다.
 
-@~/setup/claude-skills-next/claude-md/model.md
+@~/setup/claude-skills/claude-md/model.md
